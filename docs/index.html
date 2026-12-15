@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TurboCut — cortes verticais automáticos</title>
+<link rel="icon" href="../web/brand/favicon.svg">
+<style>
+  :root { --bg:#120804; --fg:#fbf7f8; --mute:#c9bcb8; --orange:#ff7a1a; --red:#e5312b; --card:#1f120c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--fg); line-height:1.55; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 24px; }
+  header { padding:72px 0 48px; text-align:center; background:radial-gradient(ellipse at top,#3a1406 0%,var(--bg) 70%); }
+  header img { width:min(420px,80%); }
+  h1 { font-size:clamp(28px,4.5vw,46px); margin:28px 0 12px; line-height:1.15; }
+  .lead { color:var(--mute); font-size:19px; max-width:640px; margin:0 auto 30px; }
+  .btn { display:inline-block; padding:13px 24px; border-radius:12px; font-weight:700; text-decoration:none; margin:6px; }
+  .btn.primary { background:linear-gradient(135deg,var(--orange),var(--red)); color:#fff; }
+  .btn.ghost { border:1px solid #5a3a2e; color:var(--fg); }
+  section { padding:56px 0; }
+  h2 { font-size:28px; margin:0 0 24px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid #33201a; border-radius:16px; padding:22px; }
+  .card b { display:block; font-size:17px; margin-bottom:6px; color:var(--orange); }
+  .card p { margin:0; color:var(--mute); }
+  ol.steps { counter-reset:s; list-style:none; padding:0; display:grid; gap:14px; }
+  ol.steps li { counter-increment:s; background:var(--card); border-radius:14px; padding:18px 18px 18px 66px; position:relative; }
+  ol.steps li::before { content:counter(s); position:absolute; left:18px; top:16px; width:32px; height:32px; border-radius:50%;
+    background:linear-gradient(135deg,var(--orange),var(--red)); display:grid; place-items:center; font-weight:800; }
+  .demos { display:flex; gap:18px; justify-content:center; flex-wrap:wrap; }
+  .demos video { width:220px; border-radius:16px; border:1px solid #33201a; background:#000; }
+  pre { background:#0b0503; border:1px solid #33201a; border-radius:12px; padding:18px; overflow:auto; color:#ffd8bf; }
+  footer { padding:36px 0 56px; color:var(--mute); text-align:center; font-size:14px; border-top:1px solid #2a1912; }
+  footer a, section a { color:var(--orange); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <img src="../web/brand/logo-light.svg" alt="TurboCut">
+    <h1>Você joga. O TurboCut entrega os cortes.</h1>
+    <p class="lead">Transforma lives e gravações em cortes verticais 9:16 com legenda animada, título, gancho e hashtags — no seu PC, com ou sem IA.</p>
+    <a class="btn primary" href="https://github.com/trydavidqix/TurboCut">Ver no GitHub</a>
+    <a class="btn ghost" href="../README.md">Como instalar</a>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Recursos</h2>
+    <div class="grid">
+      <div class="card"><b>Motor local</b><p>Transcreve e acha os momentos na própria máquina, sem chave de IA.</p></div>
+      <div class="card"><b>Qualquer IA</b><p>Gemini, OpenAI, Claude, Groq, Ollama… ou as CLIs Codex, Claude Code e agy.</p></div>
+      <div class="card"><b>Kills de CS2</b><p>Lê o registro de eliminações nas gravações do OBS e faz um corte por kill.</p></div>
+      <div class="card"><b>Equipe de agentes</b><p>Olheiros, conferente, juiz, editor, titulista e revisor checam cada corte.</p></div>
+      <div class="card"><b>Legendas animadas</b><p>Vários estilos e fontes, edição palavra por palavra e facecam enquadrada.</p></div>
+      <div class="card"><b>Rápido na GPU</b><p>FFmpeg com NVENC, QSV ou AMF e volta automática para a CPU.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Como funciona</h2>
+    <ol class="steps">
+      <li><strong>Entrada:</strong> envie um vídeo, cole um link do YouTube/Twitch/Kick ou aponte as gravações do OBS.</li>
+      <li><strong>Encontrar:</strong> o TurboCut transcreve, procura os melhores momentos e, no CS2, cada eliminação.</li>
+      <li><strong>Conferir:</strong> os agentes confirmam a jogada, definem começo e fim e escrevem o texto.</li>
+      <li><strong>Postar:</strong> baixe o corte 9:16 ou mande para a fila do YouTube Shorts, TikTok e Instagram.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Estilos de legenda</h2>
+    <div class="demos">
+      <video src="../web/brand/demo-hype.mp4" poster="../web/brand/demo-hype.jpg" muted loop autoplay playsinline></video>
+      <video src="../web/brand/demo-clean.mp4" poster="../web/brand/demo-clean.jpg" muted loop autoplay playsinline></video>
+      <video src="../web/brand/demo-bounce.mp4" poster="../web/brand/demo-bounce.jpg" muted loop autoplay playsinline></video>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Começar</h2>
+<pre>git clone https://github.com/trydavidqix/TurboCut.git
+cd TurboCut
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m studio.fetch_model pt
+Copy-Item .env.example .env
+.\.venv\Scripts\python.exe -m studio.server</pre>
+    <p>Depois abra <code>http://127.0.0.1:8765/app</code>. Detalhes no <a href="../README.md">README</a>.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    TurboCut · licença MIT · fork do <a href="https://github.com/haziqahmedqasmi/peakcut">PeakCut</a> (veja <a href="../NOTICE.md">NOTICE</a>)
+  </div>
+</footer>
+</body>
+</html>

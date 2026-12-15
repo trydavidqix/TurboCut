@@ -1,0 +1,157 @@
+Not Found	Não encontrado
+Please sign in.	Entre na sua conta.
+Cross-site requests are not allowed.	Solicitações de outros sites não são permitidas.
+Bad request.	Solicitação inválida.
+That request is too large.	A solicitação é grande demais.
+That logo is too big. The limit is 25 MB.	O logo é grande demais. O limite é 25 MB.
+Open TurboCut by its own address.	Abra o TurboCut pelo endereço do próprio aplicativo.
+Confirm your email first. We sent you a link.	Confirme seu e-mail primeiro. Enviamos um link.
+Internal Server Error	Erro interno do servidor
+Method Not Allowed	Método não permitido
+Choose one of the AI services in the list.	Escolha um dos serviços de IA na lista.
+Save a service, a model and a key first.	Salve primeiro o serviço, o modelo e a chave.
+Paste the key for this service.	Cole a chave deste serviço.
+Enter the model to use.	Informe qual modelo você quer usar.
+Add your AI key first (the AI page, at the bottom of the sidebar). TurboCut needs it to find the moments.	Configure a IA no menu lateral ou selecione o modo local para criar cortes.
+The AI is not set up on this server.	A IA ainda não está configurada neste servidor.
+The AI did not answer with JSON.	A IA não respondeu no formato esperado.
+The AI did not answer.	A IA não respondeu.
+Check the AI page, then try again.	Confira a página de IA e tente novamente.
+The model name for this CLI contains unsupported characters.	O nome do modelo contém caracteres que este CLI não aceita.
+No such video	Vídeo não encontrado
+No such streamer	Criador não encontrado
+No such clip	Corte não encontrado
+No such upload	Envio não encontrado
+No such piece.	Parte não encontrada.
+This upload has expired. Start it again.	Este envio expirou. Inicie o envio novamente.
+This upload is already being joined.	As partes deste envio já estão sendo reunidas.
+That piece is the wrong size.	Esta parte tem tamanho incorreto.
+Bad file size.	Tamanho de arquivo inválido.
+That video file is empty.	O arquivo de vídeo está vazio.
+Upload a video file (mp4, mov, mkv or webm).	Envie um arquivo de vídeo (MP4, MOV, MKV ou WebM).
+Those options aren't valid.	Essas opções não são válidas.
+Describe the moment in words.	Descreva em palavras o momento que você quer encontrar.
+Couldn't save this piece. Check the drive where TurboCut saves its files.	Não foi possível salvar esta parte. Confira a unidade em que o TurboCut salva os arquivos.
+Couldn't start this upload. Check the drive where TurboCut saves its files.	Não foi possível iniciar o envio. Confira a unidade em que o TurboCut salva os arquivos.
+There wasn't room to save this file. Delete some older videos and try again.	Não havia espaço para salvar este arquivo. Apague alguns vídeos antigos e tente novamente.
+The chosen part of the video is empty. Choose a start time before the video ends.	O trecho selecionado está vazio. Escolha um início anterior ao fim do vídeo.
+Paste a full link to a YouTube, Twitch or Kick video.	Cole o link completo de um vídeo do YouTube, da Twitch ou da Kick.
+Too many links at once. Wait a moment.	Muitos links de uma vez. Aguarde um momento.
+Couldn't open that video. Check the link is public and complete.	Não foi possível abrir o vídeo. Confira se o link está completo e se o vídeo é público.
+No matching moment found	Nenhum momento correspondente encontrado
+The local engine searches for words in the transcript.	O motor local busca palavras na transcrição.
+Reusing your transcript	Reaproveitando sua transcrição
+No speech found.	Nenhuma fala detectada.
+Done, but nothing clip-worthy was found	Concluído. Nenhum momento se destacou para virar corte.
+Done, but there was no speech to clip	Concluído. Não havia fala para recortar.
+Waiting to look again	Aguardando nova análise
+Waiting	Aguardando
+Picking up where it stopped	Retomando de onde parou
+Connecting to the stream	Conectando à live
+Getting the video again	Baixando o vídeo novamente
+Getting the audio	Preparando o áudio
+Getting the speech model (one time, about 480 MB)	Baixando o modelo de fala (uma vez, cerca de 480 MB)
+Writing the transcript	Transcrevendo o áudio
+Reading the transcript	Lendo a transcrição
+Finding the best moments	Buscando os melhores momentos
+Looking closely for the best moments	Reanalisando os melhores momentos
+Searching for the requested moment	Buscando o momento solicitado
+Making the clips	Gerando os cortes
+Finishing the clips	Finalizando os cortes
+Done	Concluído
+Stopped	Interrompido
+Cancelled	Cancelado
+Cancelled by you.	Cancelado por você.
+Only a video that is still being made can be cancelled.	Você só pode cancelar um vídeo em processamento.
+This video is still being worked on.	Este vídeo ainda está em processamento.
+This video already has clips.	Este vídeo já tem cortes.
+This recording has already ended	Esta gravação já terminou
+This clip is still being made. Try again when it has finished.	Este corte ainda está sendo gerado. Tente novamente quando terminar.
+Add this creator's channel link first.	Adicione primeiro o link do canal deste criador.
+This creator is already being recorded.	Já há uma gravação em andamento para este criador.
+Channel links must be from YouTube, Twitch or Kick.	Use um link de canal do YouTube, da Twitch ou da Kick.
+Recording isn't possible on this server yet: its speech model is missing.	A gravação ainda não está disponível. O servidor precisa do modelo de fala.
+TurboCut is recording as many streams as it can right now. Try again in a little while.	O TurboCut atingiu o limite de gravações simultâneas. Tente novamente daqui a pouco.
+Give it a moment: your last clips are still being made.	Aguarde um momento. Seus últimos cortes ainda estão sendo gerados.
+For live recordings, use Clip now while it is recording.	Para gravar um corte ao vivo, use Cortar agora durante a gravação.
+This file has no video track.	Este arquivo não contém uma faixa de vídeo.
+This file has no audio track, so there is nothing to transcribe.	Este arquivo não contém uma faixa de áudio para transcrever.
+This video's resolution isn't supported (4K is the largest).	A resolução deste vídeo não é compatível. O máximo é 4K.
+Those times aren't valid.	Os tempos informados não são válidos.
+A clip can be 3 to 180 seconds long.	Um corte pode durar de 3 a 180 segundos.
+Some parts could only be searched using speech because frames could not be read.	Alguns trechos foram pesquisados só pelas falas porque não foi possível ler os quadros.
+Some parts could only be searched using speech because the AI did not accept the frames.	Alguns trechos foram pesquisados só pelas falas porque a IA não aceitou os quadros.
+The video was searched using speech only. Frames were unavailable from this source.	O vídeo foi pesquisado só pelas falas. Os quadros desta fonte não estavam disponíveis.
+The video was searched using speech only. The selected AI service cannot read frames.	O vídeo foi pesquisado só pelas falas. A IA selecionada não consegue analisar quadros.
+Use a password of at least 8 characters.	Use uma senha com pelo menos oito caracteres.
+That password is too long.	A senha é longa demais.
+Too many attempts. Wait a few minutes and try again.	Muitas tentativas. Aguarde alguns minutos e tente novamente.
+That link isn't valid.	Este link não é válido.
+That link has already been used or isn't valid. Ask for a new one.	Este link já foi usado ou não é válido. Peça outro.
+That link has expired. Ask for a new one.	Este link expirou. Peça outro.
+Enter a valid email address.	Informe um e-mail válido.
+There is already an account with that email. Sign in instead.	Já existe uma conta com este e-mail. Entre nessa conta.
+This account uses Google. Choose Continue with Google, or use Forgot password to add a password.	Esta conta usa o Google. Entre pelo Google ou use Esqueci a senha para criar uma senha.
+That email and password don't match.	O e-mail e a senha não conferem.
+This account has been disabled.	Esta conta foi desativada.
+Your current password is not right.	A senha atual está incorreta.
+That sign-in link has expired. Try again.	O link de acesso expirou. Tente novamente.
+Google sign-in failed. Try again.	Não foi possível entrar pelo Google. Tente novamente.
+Google did not confirm that email address.	O Google não confirmou esse e-mail.
+This email address is already linked to a different Google account.	Este e-mail já está vinculado a outra conta do Google.
+We've sent a few already. Check your spam folder, or try again in 15 minutes.	Já enviamos alguns links. Confira a pasta de spam ou tente novamente em 15 minutos.
+Confirm your email for TurboCut	Confirme seu e-mail no TurboCut
+Confirm your email	Confirme seu e-mail
+Confirm my email	Confirmar meu e-mail
+Reset your TurboCut password	Redefina sua senha do TurboCut
+Reset your password	Redefinir sua senha
+Choose a new password	Escolher uma nova senha
+Button not working? Copy this link into your browser:	O botão não funciona? Copie este link no seu navegador:
+You're getting this because of your TurboCut account. We only email you about your account.	Você recebeu esta mensagem por ter uma conta no TurboCut. Enviamos e-mails apenas sobre sua conta.
+Thanks for joining TurboCut. Confirm this is your email address to start clipping.	Boas-vindas ao TurboCut. Confirme seu e-mail para começar a criar cortes.
+The link works for 3 days. If you didn't sign up, you can ignore this email.	O link vale por três dias. Se você não criou a conta, pode ignorar este e-mail.
+Privacy	Privacidade
+Terms	Termos
+Privacy Policy	Política de Privacidade
+Terms of Service	Termos de Serviço
+Acceptable Use Policy	Política de Uso Aceitável
+Data deletion	Exclusão de dados
+English	Inglês
+Arabic	Árabe
+Brazilian Portuguese	Português do Brasil
+Spanish	Espanhol
+French	Francês
+German	Alemão
+Italian	Italiano
+Japanese	Japonês
+Korean	Coreano
+Chinese	Chinês
+Russian	Russo
+Turkish	Turco
+Dutch	Holandês
+Full frame + blurred fill	Quadro inteiro com fundo desfocado
+Zoomed in + blurred fill	Zoom com fundo desfocado
+Fill the screen (centre crop)	Preencher a tela pelo centro
+Fill the screen, keep the left side	Preencher a tela mantendo o lado esquerdo
+Fill the screen, keep the right side	Preencher a tela mantendo o lado direito
+Full frame on black	Quadro inteiro com fundo preto
+Split screen: left half on top, right half below (two people)	Tela dividida com lado esquerdo em cima e direito embaixo
+Gameplay fills the screen, facecam in the corner	Gameplay em tela cheia, com câmera no canto
+Podcast split screen: two people one above the other, one full screen, switching with the camera	Podcast com duas pessoas empilhadas ou em tela cheia conforme a câmera
+the contact details on our website	os dados de contato no nosso site
+the laws of	as leis de
+the laws of the country where TurboCut's operator is established	as leis do país onde o operador do TurboCut está estabelecido
+Someone asked to reset the password for this TurboCut account. If that was you, choose a new one below.	Recebemos um pedido para redefinir a senha desta conta no TurboCut. Se foi você, escolha uma nova senha no link abaixo.
+The link works for one hour. If you didn't ask for this, ignore this email and your password stays the same.	O link vale por uma hora. Se você não fez esse pedido, ignore esta mensagem e sua senha continuará a mesma.
+Choose a video encoder and a performance profile.	Escolha um codificador de vídeo e um perfil de desempenho.
+Couldn't save the render settings.	Não foi possível salvar as configurações de renderização.
+Opening the recording	Abrindo a gravação
+Reading the kill list	Lendo a lista de eliminações
+Looking for eliminations	Procurando eliminações
+Done, but no confirmed elimination was found	Pronto, mas nenhuma eliminação confirmada foi encontrada
+That recording is no longer there.	Essa gravação não está mais lá.
+This recording is still being made. Stop it first.	Essa gravação ainda está em andamento. Pare a gravação primeiro.
+The AI chosen in Settings can't look at pictures, so it can't find eliminations.	A IA escolhida nas Configurações não lê imagens, então não consegue achar eliminações.
+This recording is already being clipped.	Essa gravação já está sendo cortada.
+The recording is not there. Is the external drive connected?	A gravação não foi encontrada. O HD externo está conectado?
+This recording is still stopping. Try again in a few seconds.	Essa gravação ainda está parando. Tente de novo em alguns segundos.

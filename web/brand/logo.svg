@@ -1,0 +1,10 @@
+<svg width="797" height="220" viewBox="0 0 797 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="tc-g" x1="0" y1="0" x2="220" y2="220" gradientUnits="userSpaceOnUse">
+  <stop stop-color="#FF7A1A"/><stop offset="1" stop-color="#E5312B"/></linearGradient></defs>
+<g transform="translate(0 0)">
+  <rect width="220" height="220" rx="56" fill="url(#tc-g)"/>
+  <path d="M124 30 L62 122 H104 L92 190 L158 92 H116 Z" fill="#FBF7F8"/>
+  <path d="M40 176 L180 46" stroke="#1A0B05" stroke-width="10" stroke-linecap="round" opacity=".35"/>
+</g>
+<text x="252" y="146" font-family="Poppins, 'Arial Black', Arial, sans-serif" font-weight="900" font-size="100" fill="#1A0B05">Turbo<tspan fill="#FF7A1A">Cut</tspan></text>
+</svg>

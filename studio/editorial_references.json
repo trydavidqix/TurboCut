@@ -1,0 +1,154 @@
+{
+  "sources": {
+    "artemis": {
+      "title": "Artemis I Launches to the Moon",
+      "author": "NASA · lançamento registrado pela NASA",
+      "license": "NASA Media Usage Guidelines",
+      "license_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "page": "https://commons.wikimedia.org/wiki/File:Artemis_I_Launches_to_the_Moon_(Official_NASA_Recap)_(1127803436312).webm",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/1/16/Artemis_I_Launches_to_the_Moon_%28Official_NASA_Recap%29_%281127803436312%29.webm",
+      "file": "artemis.webm",
+      "size": 39050726,
+      "sha256": "fe52251aa5a1222724a6752383ad516eaa1365bd453bb6503b30d4ff4a4c9b61"
+    },
+    "spring": {
+      "title": "Spring",
+      "author": "Andy Goralczyk / Blender Foundation",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://commons.wikimedia.org/wiki/File:Spring_-_Blender_Open_Movie.webm",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Spring_-_Blender_Open_Movie.webm",
+      "file": "spring.webm",
+      "size": 81781205,
+      "sha256": "d691a199035cc7d295210b286f8f6734893c7d4358d228081af6f0da98a56343"
+    },
+    "wiki": {
+      "title": "Como utilizar a ferramenta de tradução",
+      "author": "Wiki Movimento Brasil · roteiro Éder Porto · animação Daniela Boyadjian · narração Érica Azzellini · música Wholesome, Kevin MacLeod (CC BY 4.0)",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "page": "https://commons.wikimedia.org/wiki/File:Como_utilizar_a_ferramenta_de_tradu%C3%A7%C3%A3o.webm",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/6/64/Como_utilizar_a_ferramenta_de_tradu%C3%A7%C3%A3o.webm",
+      "file": "tutorial-pt.webm",
+      "size": 20948456,
+      "sha256": "a68eb5653f4bf7cdc34419adfea9b5a74ed3d7392c1e014e0af4b0c2b4859244"
+    },
+    "voxelibre": {
+      "title": "MineClone2: Release 0.84",
+      "author": "VoxeLibre",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://commons.wikimedia.org/wiki/File:MineClone2_-_Release_0.84_-_The_Very_Nice_Release.webm",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/9/92/MineClone2_-_Release_0.84_-_The_Very_Nice_Release.webm",
+      "file": "voxelibre.webm",
+      "size": 54174478,
+      "sha256": "0bc335ebea20dacf3deb95cfa17be42281cf6e5ca72a14c6238d55faf8f211b1"
+    }
+  },
+  "scenes": [
+    {
+      "id": "artemis-decolagem", "source": "artemis", "start": 47.5, "end": 69.5, "keep": true,
+      "pt-BR": {
+        "title": "Decolagem após a contagem",
+        "evidence": "A equipe acompanha a contagem, os motores acendem e o foguete sobe acima da plataforma.",
+        "decision": "Mantenha a preparação curta e termine depois que a subida estiver visível. Se a busca pedir a decolagem, confirme movimento acima da plataforma."
+      },
+      "en": {
+        "title": "Liftoff after the countdown",
+        "evidence": "Mission control watches the countdown, the engines ignite, and the rocket rises above the pad.",
+        "decision": "Keep the brief setup and finish after the rise is visible. To match a request for liftoff, confirm movement above the pad."
+      }
+    },
+    {
+      "id": "artemis-vinheta", "source": "artemis", "start": 0, "end": 10, "keep": false,
+      "pt-BR": {
+        "title": "Vinheta do lançamento",
+        "evidence": "O título e a imagem da Lua situam o tema; ainda não há decolagem no trecho.",
+        "decision": "Pule a vinheta ao buscar destaques automáticos. A menção ao lançamento pode ajudar a localizar a cena, mas não confirma a ação."
+      },
+      "en": {
+        "title": "Launch title sequence",
+        "evidence": "The title and Moon image introduce the subject; the launch itself is absent.",
+        "decision": "Skip the opening graphic for automatic highlights. A mention of the launch can guide the search; it does not establish that the action occurred."
+      }
+    },
+    {
+      "id": "spring-transformacao", "source": "spring", "start": 365.5, "end": 390.5, "keep": true,
+      "pt-BR": {
+        "title": "Do gelo às flores",
+        "evidence": "A luz aparece, o gelo derrete, uma flor entra em quadro e a paisagem verde se revela.",
+        "decision": "Mostre a imagem fria antes da mudança e preserve os primeiros sinais do resultado. A transformação funciona sem diálogo."
+      },
+      "en": {
+        "title": "From ice to flowers",
+        "evidence": "Light appears, ice melts, a flower comes into view, and the green landscape is revealed.",
+        "decision": "Show the cold image before the change and preserve the first signs of the result. The transformation works without dialogue."
+      }
+    },
+    {
+      "id": "spring-creditos", "source": "spring", "start": 426, "end": 444, "keep": false,
+      "pt-BR": {
+        "title": "Créditos sobre a paisagem",
+        "evidence": "Os quadros têm nomes da equipe sobre o cenário e trilha, sem uma nova ação.",
+        "decision": "Descarte na seleção automática. A paisagem e a música continuam, mas o desfecho ficou antes."
+      },
+      "en": {
+        "title": "Credits over the landscape",
+        "evidence": "Names appear over the scenery with music and no new action.",
+        "decision": "Skip for automatic selection. The scenery and music continue after the completed moment."
+      }
+    },
+    {
+      "id": "wiki-rascunho", "source": "wiki", "start": 50.25, "end": 67, "keep": true,
+      "pt-BR": {
+        "title": "Salvar a tradução como rascunho",
+        "evidence": "A narração explica por que usar uma página de testes e mostra onde selecionar Rascunho Pessoal e aplicar a opção.",
+        "decision": "Abra na explicação do rascunho e encerre após a ação ser aplicada. Preserve o menu e o cursor no quadro vertical."
+      },
+      "en": {
+        "title": "Save a translation as a personal draft",
+        "evidence": "The speaker explains why a test page helps and shows the Personal Draft option and how to apply it.",
+        "decision": "Start with the purpose of the draft and finish when the setting is applied. Preserve the menu and cursor in a vertical crop."
+      }
+    },
+    {
+      "id": "wiki-vinheta", "source": "wiki", "start": 0, "end": 8.6, "keep": false,
+      "pt-BR": {
+        "title": "Apresentação do assunto",
+        "evidence": "Uma voz apresenta o nome da ferramenta sobre uma animação. Ainda não há um passo executado.",
+        "decision": "Corte a abertura em um destaque automático. Procure a primeira orientação que o espectador consegue usar."
+      },
+      "en": {
+        "title": "Topic introduction",
+        "evidence": "The speaker names the tool over an animation before performing any step.",
+        "decision": "Skip the opening in an automatic highlight. Look for the first complete instruction a viewer can use."
+      }
+    },
+    {
+      "id": "voxel-aldeia", "source": "voxelibre", "start": 46, "end": 58, "keep": true,
+      "pt-BR": {
+        "title": "A aldeia muda em poucos segundos",
+        "evidence": "A aldeia aparece intacta, um efeito branco toma o centro da tela e o mesmo enquadramento revela a mudança nas construções.",
+        "decision": "Guarde o antes e o depois no mesmo quadro. O resultado sustenta a piada visual. A causa exata e a intenção do jogador exigem outras evidências."
+      },
+      "en": {
+        "title": "The village changes in seconds",
+        "evidence": "The village is intact, a white effect fills the center, and the same view reveals the changed buildings.",
+        "decision": "Keep the before and after in frame. The visible outcome carries the gag. The exact cause and player's intent need additional evidence."
+      }
+    },
+    {
+      "id": "voxel-carregamento", "source": "voxelibre", "start": 7.5, "end": 23, "keep": false,
+      "pt-BR": {
+        "title": "Tela de carregamento do jogo",
+        "evidence": "Durante o trecho, a interface de carregamento ocupa o quadro com uma barra de progresso.",
+        "decision": "Descarte na seleção automática. Busque o que muda depois que a partida começa."
+      },
+      "en": {
+        "title": "Game loading screen",
+        "evidence": "The load dialog and progress bar occupy the frame throughout the excerpt.",
+        "decision": "Skip it in automatic selection. Look for a change after the game begins."
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "jogo": "Counter-Strike",
+  "agentes": {
+    "olheiro_1": {"arquivo": "olheiro", "saber": ["hud"], "modelos": ["codex_cli/gpt-6.1-terra", "codex_cli/gpt-6.3-astra", "antigravity_cli/gemini-4-carbon-low", "antigravity_cli/gemini-4-hydrogen-low"]},
+    "olheiro_2": {"arquivo": "olheiro", "saber": ["hud"], "modelos": ["codex_cli/gpt-6.3-astra", "codex_cli/gpt-6.1-terra", "antigravity_cli/gemini-4-carbon-low", "antigravity_cli/gemini-4-hydrogen-low"]},
+    "conferente": {"arquivo": "conferente", "saber": ["hud"], "modelos": ["codex_cli/gpt-6.3-astra", "antigravity_cli/gemini-4-carbon-low", "antigravity_cli/gemini-4-hydrogen-low"]},
+    "juiz": {"arquivo": "juiz", "saber": ["hud"], "modelos": ["codex_cli/gpt-6.3-astra", "antigravity_cli/gemini-4-carbon-low", "antigravity_cli/gemini-4-hydrogen-low"]},
+    "editor": {"arquivo": "editor", "saber": ["hud", "cs2", "cortes", "voz-e-audio", "referencias"], "modelos": ["codex_cli/gpt-6.3-astra", "antigravity_cli/gemini-4-carbon-low", "antigravity_cli/gemini-4-hydrogen-low"]},
+    "titulista": {"arquivo": "titulista", "saber": ["cs2", "titulos-e-ganchos", "voz-e-audio"], "modelos": ["codex_cli/gpt-6.3-astra", "antigravity_cli/gemini-4-carbon-low", "antigravity_cli/gemini-4-hydrogen-low"]},
+    "revisor": {"arquivo": "revisor", "saber": ["titulos-e-ganchos"], "modelos": ["codex_cli/gpt-6.3-astra", "antigravity_cli/gemini-4-carbon-low", "antigravity_cli/gemini-4-hydrogen-low"]}
+  }
+}

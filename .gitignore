@@ -1,0 +1,66 @@
+# ===== Segredos e configuração local =====
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+secrets/
+ai.json
+!examples/ai.example.json
+token*.json
+credentials*.json
+client_secret*.json
+cookies*.txt
+
+# ===== Dados do usuário (gravações, cortes, perfis de navegador, banco) =====
+data/
+creators/*/creator.json
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.npy
+
+# ===== Mídia gerada =====
+*.mkv
+*.mov
+*.wav
+*.m4a
+*.mp3
+/clips/
+/cuts/
+/output/
+# (os vídeos de exemplo em web/brand/ são versionados de propósito)
+
+# ===== Ambiente Python / Node =====
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+.pnpm-store/
+
+# ===== Execução local =====
+runtime/
+.launcher/
+backup-*/
+*.log
+logs/
+tmp/
+*.tmp
+
+# ===== Sistema / editores =====
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp

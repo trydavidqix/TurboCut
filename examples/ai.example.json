@@ -1,0 +1,6 @@
+{
+  "provider": "gemini",
+  "models": ["gemini-2.5-flash"],
+  "base_url": "",
+  "key": "COLOQUE_SUA_CHAVE_AQUI"
+}
