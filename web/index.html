@@ -3009,6 +3009,7 @@ function dzTrending() {
 const dzOffline = () => Array.isArray(S.dz.fam) ? S.dz.fam.filter(r => !r.live) : [];
 function dzSuggest() {
   // the five biggest streamers not added yet, live ones first: the name opens their stream in a popup, + adds them
+  return "";                                      // TurboCut: sem sugestões de outros streamers na barra lateral
   if (S.creators.length >= 3) return "";          // three streamers in: the space is theirs, suggestions stay on Live now
   const fam = (Array.isArray(S.dz.fam) ? S.dz.fam : []).filter(r => !dzMine(r)).slice(0, 5);
   if (!fam.length) return "";
