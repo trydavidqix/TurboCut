@@ -32,6 +32,8 @@ legendar e escrever título leva mais tempo do que a própria live.
 
 ## Demonstração
 
+![Painel do TurboCut](img/painel.png)
+
 | Hype | Limpo | Bounce |
 |---|---|---|
 | ![Hype](../web/brand/demo-hype.jpg) | ![Limpo](../web/brand/demo-clean.jpg) | ![Bounce](../web/brand/demo-bounce.jpg) |

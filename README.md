@@ -24,12 +24,13 @@ agentes de IA que confere, edita e escreve o título de cada corte.
 
 ## Capturas
 
+![Painel do TurboCut](docs/img/painel.png)
+
 | Hype | Limpo | Bounce |
 |---|---|---|
 | ![Hype](web/brand/demo-hype.jpg) | ![Limpo](web/brand/demo-clean.jpg) | ![Bounce](web/brand/demo-bounce.jpg) |
 
-<!-- Espaço reservado: adicione capturas do painel e um GIF de um corte em docs/img/ (painel.png, corte.gif). -->
-> Capturas do painel e GIF de um corte: em breve (`docs/img/painel.png`, `docs/img/corte.gif`).
+> GIF de um corte: em breve (`docs/img/corte.gif`).
 
 ## Recursos
 
