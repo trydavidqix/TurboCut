@@ -1,6 +1,8 @@
 # TurboCut e Cortador Automático v2.0.8
 
-[Read in English](docs/COMPARISON.en.md)
+> Documento histórico, de antes deste repositório. A suíte de testes citada não faz parte dele; os testes atuais estão em [`tests/`](../../tests).
+
+[Read in English](COMPARISON.en.md)
 
 A referência recuperada do histórico é o **Cortador Automático, do Gabriel Workspace**, versão **2.0.8** observada no Windows com a identificação de build `85d15ef`. O GitHub exibe `b064f4e` na tag pública. A comparação usa o comportamento observado na instalação, o painel Pro e a documentação pública da versão. [Repositório oficial](https://github.com/gabrielworkspace/cortador-automatico) · [Versão 2.0.8](https://github.com/gabrielworkspace/cortador-automatico/releases/tag/v2.0.8) · [Manual da versão](https://github.com/gabrielworkspace/cortador-automatico/blob/v2.0.8/LEIA-ME.txt)
 
@@ -27,10 +29,10 @@ A referência recuperada do histórico é o **Cortador Automático, do Gabriel W
 
 O TurboCut amplia o fluxo de publicação com envio agendado, o uso de diferentes provedores com CLIs e a operação por criador com recuperação de gravações. Os testes abaixo demonstram esses comportamentos no TurboCut. Não houve um ensaio com a mesma seleção de transmissões nos dois produtos para comparar precisão, velocidade, qualidade visual ou consumo.
 
-- Busca visual e arquivo exportado em [test_video_search.py](tests/test_video_search.py).
-- Motor local, edição de legendas e exportação original em [test_local_highlights.py](tests/test_local_highlights.py).
-- Recuperação da gravação, rede social, permissões e fila em [tests/run.py](tests/run.py).
-- Modelos e amostras usadas na transcrição em [ASR_MODELS.md](ASR_MODELS.md).
+- Busca visual e arquivo exportado em test_video_search.py.
+- Motor local, edição de legendas e exportação original em test_local_highlights.py.
+- Recuperação da gravação, rede social, permissões e fila em tests/run.py.
+- Modelos e amostras usadas na transcrição em [ASR_MODELS.md](../ASR_MODELS.md).
 
 ## Diferenças ainda abertas
 
@@ -38,4 +40,4 @@ O instalador gráfico baixa as dependências e o modelo na primeira instalação
 
 ## Licenças
 
-O código da referência tem licença MIT, e seus termos de marca reservam o nome e o logotipo. As funcionalidades acima foram implementadas na estrutura do TurboCut sem incorporar arquivos, imagens, textos de interface ou marca da referência. As licenças de código, fontes e modelos do TurboCut estão no [README](README.md) e em [ASR_MODELS.md](ASR_MODELS.md). [Licença da referência](https://github.com/gabrielworkspace/cortador-automatico/blob/v2.0.8/LICENSE) · [Política de marca da referência](https://github.com/gabrielworkspace/cortador-automatico/blob/v2.0.8/MARCA.md)
+O código da referência tem licença MIT, e seus termos de marca reservam o nome e o logotipo. As funcionalidades acima foram implementadas na estrutura do TurboCut sem incorporar arquivos, imagens, textos de interface ou marca da referência. As licenças de código, fontes e modelos do TurboCut estão no [README](../../README.pt-BR.md) e em [ASR_MODELS.md](../ASR_MODELS.md). [Licença da referência](https://github.com/gabrielworkspace/cortador-automatico/blob/v2.0.8/LICENSE) · [Política de marca da referência](https://github.com/gabrielworkspace/cortador-automatico/blob/v2.0.8/MARCA.md)

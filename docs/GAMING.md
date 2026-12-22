@@ -152,9 +152,3 @@ One setting is not in that list because it is an environment variable:
 may take on a live stream. It is short on purpose. The AI is asked on its own
 thread, so while a model is thinking the speech is still being written and
 "clip that" still works — a slow answer costs one check, not the stream.
-
-## The tests
-
-`tests/test_games.py` (17 checks) covers the game reading, the tags, and that
-the game's tags are added to a post without losing the AI's own. It is in their
-suite as *"knowing which game a stream is"*.

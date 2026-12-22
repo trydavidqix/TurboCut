@@ -1,6 +1,6 @@
 # Instalador do TurboCut para Windows
 
-[English](#english) · [Início](../../README.md)
+[English](#english) · [Início](../../README.pt-BR.md)
 
 Abra **TurboCut-Setup.exe** e escolha a pasta de destino. O padrão é **%LOCALAPPDATA%\TurboCut**. O assistente começa em português do Brasil e oferece inglês. Ele usa uma instalação compatível do Python quando encontra uma. Se forem necessários, baixa Python e FFmpeg pelo WinGet. Depois instala as dependências na pasta `.venv` e baixa o modelo de fala em português.
 

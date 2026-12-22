@@ -1,6 +1,8 @@
 # Implantação do TurboCut
 
-[English](../../DEPLOY.md) · [Início](../../README.md)
+> Os arquivos de Docker, Nginx e Traefik citados neste guia são do projeto original e ainda não estão neste repositório. O TurboCut roda sem eles, como na [instalação](../../README.pt-BR.md#instalação).
+
+[English](../DEPLOY.md) · [Início](../../README.pt-BR.md)
 
 ## Servidor com Docker
 
@@ -10,7 +12,7 @@
 4. Abra o endereço HTTPS, cadastre sua conta e conceda a administração com `docker compose exec app python -m studio.admin grant admin@example.com`. O painel administrativo fica em `/admin`.
 5. Se deseja usar um provedor de IA, configure-o no painel **IA** ou por variáveis de ambiente.
 
-Para usar o servidor web existente, omita o perfil `own-https` e configure o encaminhamento para o TurboCut em `127.0.0.1:8765`. Há exemplos para Nginx e Traefik em [deploy](../../deploy/).
+Para usar o servidor web existente, omita o perfil `own-https` e configure o encaminhamento para o TurboCut em `127.0.0.1:8765`. Há exemplos para Nginx e Traefik em deploy.
 
 ## Conexão com as redes sociais
 
@@ -30,5 +32,5 @@ As permissões aplicáveis à publicação dependem da revisão do aplicativo po
 - Faça backup dos volumes `data` e `pgdata`. Para exportar o banco, use `docker compose exec db pg_dump -U turbocut turbocut > backup.sql`.
 - `TURBOCUT_JOB_WORKERS` e `TURBOCUT_MAX_LIVE` controlam a quantidade de tarefas simultâneas. Use um processo de aplicativo por diretório de dados.
 - Com Cloudflare em modo proxy, use `TURBOCUT_CLIENT_IP_HEADER=CF-Connecting-IP` e SSL/TLS Full (strict). O TurboCut aceita o cabeçalho de conexões que vêm da Cloudflare. A opção `TURBOCUT_UPLOAD_PART_MB` controla o tamanho de cada parte de um upload.
-- Para transcrever em outro servidor, use a configuração em [deploy/gpu](../../deploy/gpu/) e defina `TURBOCUT_ASR_URL`, `TURBOCUT_ASR_TOKEN` e os idiomas no serviço remoto. Mantenha essa porta em uma rede privada. O motor local transcreve na própria máquina.
+- Para transcrever em outro servidor, use a configuração em deploy/gpu e defina `TURBOCUT_ASR_URL`, `TURBOCUT_ASR_TOKEN` e os idiomas no serviço remoto. Mantenha essa porta em uma rede privada. O motor local transcreve na própria máquina.
 - Antes de atualizar, siga o caminho usado pela sua instalação e mantenha cópias de `.env`, `storage.json` e dos dados. Com Docker, a atualização usual é `git pull` seguido de `docker compose up -d --build`.

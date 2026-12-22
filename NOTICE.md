@@ -10,4 +10,4 @@ A política de marca do projeto original não permite distribuir cópias modific
 O TurboCut não é oficial nem endossado pelo PeakCut.
 
 Componentes de terceiros mantêm suas próprias licenças: fontes em `studio/fonts/` (SIL OFL / Apache 2.0), emojis em
-`studio/emoji/`, modelo de rosto YuNet em `studio/models/` e os modelos de fala baixados (veja `ASR_MODELS.md`).
+`studio/emoji/`, modelo de rosto YuNet em `studio/models/` e os modelos de fala baixados (veja `docs/ASR_MODELS.md`).

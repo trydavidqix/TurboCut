@@ -32,7 +32,7 @@ legendar e escrever título leva mais tempo do que a própria live.
 
 ## Demonstração
 
-![Painel do TurboCut](img/painel.png)
+![Painel do TurboCut](img/panel.png)
 
 | Hype | Limpo | Bounce |
 |---|---|---|
@@ -42,4 +42,4 @@ Vídeos: [hype](../web/brand/demo-hype.mp4) · [limpo](../web/brand/demo-clean.m
 
 ## Começar
 
-Veja [instalação e configuração no README](../README.md#instalação).
+Veja [instalação e configuração no README](../README.pt-BR.md#instalação).

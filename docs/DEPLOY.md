@@ -1,5 +1,7 @@
 # Putting TurboCut on a server
 
+> The Docker, Nginx and Traefik files named in this guide come from the original project and are not in this repository yet. TurboCut itself runs without them, as in the [quick start](../README.md#quick-start).
+
 TurboCut runs as three containers on one Linux server: the app, PostgreSQL, and Caddy (which handles HTTPS).
 
 ## What you need

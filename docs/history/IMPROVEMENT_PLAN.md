@@ -1,5 +1,7 @@
 # Improvement plan
 
+> Historical document, from before this repository. The test suite it cites is not part of it; the current tests are in [`tests/`](../../tests).
+
 ## Delivered in this pass
 
 1. Reproduce the two existing test failures and establish a reproducible browser and export workflow. Fix the fixture and the facecam estimator.

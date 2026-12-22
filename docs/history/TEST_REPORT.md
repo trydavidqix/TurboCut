@@ -1,5 +1,7 @@
 # Test report · 9 December 2026
 
+> Historical document, from before this repository. The test suite it cites is not part of it; the current tests are in [`tests/`](../../tests).
+
 ## Baseline
 
 `python tests/run.py` reproduced two failing groups. The no-limits test reached the missing model check before exercising concurrency. The facecam test measured the wrong height for the upright phone. This matched the prior completed suite.

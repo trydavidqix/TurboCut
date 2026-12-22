@@ -1,60 +1,57 @@
-<p align="center"><img src="web/brand/logo.svg" alt="TurboCut" width="420"></p>
+<p align="center"><img src="web/brand/logo.svg" alt="TurboCut" width="400"></p>
 
-<p align="center"><b>Cortes verticais automáticos das suas lives e gravações, com legenda e título prontos.</b></p>
+<p align="center"><b>Turn long videos, live streams and gameplay recordings into captioned vertical clips, on your own computer.</b></p>
 
 <p align="center">
-  <a href="docs/apresentacao.md">Apresentação</a> ·
-  <a href="docs/index.html">Página do projeto</a> ·
-  <a href="README.en.md">English</a>
+  <a href="https://github.com/trydavidqix/TurboCut/actions/workflows/tests.yml"><img src="https://github.com/trydavidqix/TurboCut/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-ff7a1a" alt="MIT licence"></a>
+  <img src="https://img.shields.io/badge/python-3.11%2B-3776ab" alt="Python 3.11 or newer">
 </p>
 
----
+<p align="center"><a href="README.pt-BR.md">Português</a> · <a href="#quick-start">Quick start</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="CONTRIBUTING.md">Contributing</a></p>
 
-## O que é
+![TurboCut home: paste a link, pick a style, make clips](docs/img/home.png)
 
-O **TurboCut** pega vídeos longos, transmissões ao vivo (YouTube, Twitch e Kick) e gravações locais do OBS e
-transforma em **cortes verticais 9:16** com legendas animadas, título, gancho e hashtags. Roda no seu PC, num
-painel local no navegador. Funciona sem chave de IA (motor local) ou com o provedor de IA que você preferir.
+A four-hour stream holds a few minutes worth posting. TurboCut finds them, cuts them to 9:16, adds animated captions, a title and
+hashtags, and then shows how each clip did. It runs as a local web app. It works without an AI key, using a local engine, or with
+the AI provider you choose.
 
-Este fork foi ajustado para criador de gameplay: tem um fluxo de **Counter-Strike 2** que lê o registro de
-eliminações do próprio jogo nas gravações verticais (`Tela_*.mp4`) e monta um corte por kill, com uma "equipe" de
-agentes de IA que confere, edita e escreve o título de cada corte.
+<p align="center"><img src="docs/img/clip.gif" alt="Demo of the animated captions on a vertical clip" width="220"></p>
 
-> Baseado no [PeakCut](https://github.com/haziqahmedqasmi/peakcut) (MIT). Veja [NOTICE.md](NOTICE.md).
+## What it does
 
-## Capturas
+**Make clips**
+- From uploaded videos, YouTube, Twitch and Kick links, streams that are live now, and local OBS recordings.
+- Animated captions with word-by-word editing, facecam framing, and FFmpeg with NVENC, Quick Sync or AMF, falling back to the CPU.
+- Local speech recognition and moment search, or an AI director: Gemini, OpenAI, Claude, Groq, Ollama, any OpenAI-compatible API, or the Codex, Claude Code and Antigravity command lines.
+- Counter-Strike 2: reads the game's own kill feed from a recording and makes one clip per kill.
 
-![Painel do TurboCut](docs/img/painel.png)
+**Decide what to make: Trending**
 
-| Hype | Limpo | Bounce |
-|---|---|---|
-| ![Hype](web/brand/demo-hype.jpg) | ![Limpo](web/brand/demo-clean.jpg) | ![Bounce](web/brand/demo-bounce.jpg) |
+![Trending: phrases with a score, breakout Shorts and shared tags](docs/img/trends.png)
 
-> GIF de um corte: em breve (`docs/img/corte.gif`).
+- Shorts taking off this week, compared with what each channel usually gets, so a small channel's breakout stands out.
+- A 0 to 100 score for phrases, the tags strong Shorts share, and a title check. The score is an estimate from public pages. YouTube does not publish search volume.
 
-## Recursos
+**See how it did: Panel**
 
-- **Cortes automáticos** de vídeos enviados, links e lives em andamento.
-- **Legendas animadas** com várias fontes e modelos, edição palavra por palavra.
-- **Motor local sem IA**: transcrição e busca de momentos na própria máquina (sherpa-onnx).
-- **Diretor de IA** opcional: Gemini, OpenAI, Grok, Groq, OpenRouter, Claude, DeepSeek, Mistral, Ollama,
-  LM Studio, qualquer API compatível com OpenAI, ou CLIs (Codex CLI, Claude Code, Antigravity `agy`).
-- **CS2 – kills das gravações do PC**: procura as gravações verticais do OBS e corta cada eliminação, com
-  olheiros, conferente, juiz, editor, titulista e revisor (`studio/equipe_cs/`).
-- **Enquadramento automático da facecam** (YuNet) para o layout vertical.
-- **Lives**: marca cortes manuais com a tecla **C**, lê o chat e revisa por IA antes de gerar.
-- **Publicação**: texto pronto para YouTube Shorts, TikTok e Instagram; fila e agendamento opcionais.
-- **Aceleração por hardware** no FFmpeg (NVIDIA NVENC, Intel QSV, AMD AMF), com volta automática para a CPU.
-- Interface em **português do Brasil** e inglês.
+![Panel: views per hour, best time of day and countries](docs/img/panel.png)
 
-## Requisitos
+- Views per hour, countries, retention and a plain verdict for every clip, by campaign and account.
 
-- Windows 10/11, macOS ou Linux
-- **Python 3.11+** (testado com 3.13)
-- **FFmpeg** no `PATH`
-- Opcional: GPU NVIDIA para NVENC; chave de API ou CLI de IA para os recursos de IA
+**Plan several campaigns: Central**
 
-## Instalação
+![Central: choose campaigns and accounts, then approve one plan](docs/img/central.png)
+
+- Spreads clips over your accounts, uses each clip once, and spaces the posts. Nothing is posted before you approve the plan.
+
+<sub>The accounts, campaigns and numbers in these pictures are made up.</sub>
+
+## Quick start
+
+You need Python 3.11 or newer and [FFmpeg](https://ffmpeg.org) on your `PATH`.
+
+**Windows**
 
 ```powershell
 git clone https://github.com/trydavidqix/TurboCut.git
@@ -62,91 +59,53 @@ cd TurboCut
 winget install Gyan.FFmpeg
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m studio.fetch_model pt
-```
-
-No Windows, `.\tools\setup-windows.ps1` também prepara Python, FFmpeg e o modelo de fala.
-No macOS/Linux, use `python3 -m venv .venv` e `.venv/bin/python` nos comandos.
-
-> No Windows, use uma pasta curta e permanente em disco NTFS, como `C:\TurboCut`.
-
-## Configuração
-
-1. Copie o arquivo de exemplo e edite:
-
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-
-2. Principais variáveis (todas comentadas em [`.env.example`](.env.example)):
-
-   | Variável | Para que serve |
-   |---|---|
-   | `TURBOCUT_PORT` | Porta do painel (padrão `8765`) |
-   | `TURBOCUT_DATA` | Pasta dos dados (padrão `./data`) |
-   | `TURBOCUT_AI_PROVIDER` | Provedor de IA, ex.: `gemini`, `openai`, `anthropic`, `groq`, `ollama`, `codex_cli`, `claude_code`, `antigravity_cli` |
-   | `TURBOCUT_AI_MODELS` | Modelo(s) separados por vírgula; o segundo é reserva |
-   | `TURBOCUT_AI_KEY` / `TURBOCUT_AI_KEY_FILE` | Chave da API (ou arquivo com a chave) |
-   | `TURBOCUT_LOCAL_RECORDINGS` | Pastas das gravações do OBS para o fluxo de CS2 (separe com `;`) |
-   | `TURBOCUT_ACCOUNTS` | `1` para servidor compartilhado com contas |
-
-3. **Provedores de IA**: dá para configurar também pelo painel em **Configurações → IA**. O app salva em
-   `data/ai.json` (formato em [`examples/ai.example.json`](examples/ai.example.json)). Para as CLIs (Codex,
-   Claude Code, `agy`), instale a ferramenta e faça login com o mesmo usuário que roda o TurboCut.
-
-4. **CS2**: os agentes em `studio/equipe_cs/` foram escritos para o nick do autor. Troque o nick nos arquivos
-   `.md` dessa pasta pelo seu. Modelo e reservas de cada agente ficam em `studio/equipe_cs/equipe.json`.
-
-> **Segurança:** `.env`, `data/` (gravações, cortes, perfis de navegador, tokens e banco) e `ai.json` estão no
-> `.gitignore` e nunca devem ir para o repositório.
-
-## Como rodar
-
-```powershell
+.\.venv\Scripts\python.exe -m studio.fetch_model en
 .\.venv\Scripts\python.exe -m studio.server
 ```
 
-Abra <http://127.0.0.1:8765/app>. No Windows, `.\tools\launch.ps1` inicia o servidor em segundo plano e abre o
-painel.
+**macOS and Linux**
 
-1. Envie um vídeo, cole um link ou abra **Gravações do PC**.
-2. Escolha **Motor local** ou **Diretor de IA** e confira o idioma.
-3. Revise os cortes, ajuste legenda e enquadramento e baixe ou publique.
-
-## Estrutura do projeto
-
-```
-TurboCut/
-├── studio/              # servidor (FastAPI) e motor de cortes
-│   ├── server.py        # API e painel local
-│   ├── config.py        # leitura do .env
-│   ├── ai.py            # provedores de IA e CLIs
-│   ├── local_kills.py   # cortes de CS2 a partir das gravações do PC
-│   ├── cs_feed.py       # leitura do registro de eliminações do CS2
-│   ├── equipe.py        # orquestra a equipe de agentes
-│   ├── equipe_cs/       # instruções e conhecimento dos agentes de CS2
-│   ├── render.py        # renderização com FFmpeg
-│   ├── transcribe.py    # transcrição local
-│   └── fonts/ emoji/ models/
-├── web/                 # interface (HTML/JS) e marca
-├── tools/               # instalação e launcher do Windows
-├── docs/                # apresentação, página e guias
-├── examples/            # configurações de exemplo
-├── .env.example
-└── requirements.txt
+```bash
+git clone https://github.com/trydavidqix/TurboCut.git
+cd TurboCut
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m studio.fetch_model en
+.venv/bin/python -m studio.server
 ```
 
-## Documentação
+Open <http://127.0.0.1:8765/app>, paste a link or drop in a video, and choose **Make clips**.
 
-- [Apresentação](docs/apresentacao.md)
-- [Implantação, contas e publicação](docs/pt-BR/IMPLANTACAO.md)
-- [Funcionamento e configuração para jogos](docs/pt-BR/ENGENHARIA.md)
-- [Guia de cortes](docs/pt-BR/GUIA_DE_CORTES.md)
-- [Modelos de fala e licenças](ASR_MODELS.md)
-- [Arquitetura](ARCHITECTURE.md)
+Settings are optional: copy `.env.example` to `.env` to change them. AI providers can also be set up inside the app. Central, Panel
+and the window sign-in are built for Windows with Chrome or Edge.
 
-## Licença
+## Privacy
 
-Código sob licença [MIT](LICENSE), mantendo o aviso do projeto original. Fontes, emojis e modelos têm licenças
-próprias. Use apenas vídeos e lives que você produziu ou tem autorização para cortar e publicar.
-Créditos completos em [NOTICE.md](NOTICE.md).
+Recordings, clips, sign-ins and keys stay in `data/` on your computer, which Git ignores. If you choose a cloud AI provider,
+TurboCut sends it what it needs to pick and describe clips, such as the transcript and some frames. See [SECURITY.md](SECURITY.md).
+
+## How it is built
+
+A FastAPI server, FFmpeg, local speech recognition with sherpa-onnx, and a web page with no build step.
+
+| Path | What is there |
+|---|---|
+| `studio/` | Server, clip engine, AI providers, posting, research and metrics |
+| `web/` | The interface and the brand |
+| `tests/` | Offline tests on made-up data |
+| `docs/` | [Architecture](docs/ARCHITECTURE.md), [deployment](docs/DEPLOY.md), [gaming](docs/GAMING.md), [performance](docs/PERFORMANCE.md), [speech models](docs/ASR_MODELS.md) |
+
+Run the tests with `python -m unittest discover -s tests -t .`
+
+## Where it comes from
+
+TurboCut is a fork of [PeakCut](https://github.com/haziqahmedqasmi/peakcut) by Haziq Qasmi, which provides the core clip engine
+and dashboard. This fork adds the Counter-Strike 2 flow, Central, Panel, Trending, sign-in through the app's own browser window,
+and more of the interface in Brazilian Portuguese. It is not official or endorsed by PeakCut. Credits are in [NOTICE.md](NOTICE.md).
+
+## Contributing and licence
+
+Bug reports and pull requests are welcome, in English or Portuguese: start with [CONTRIBUTING.md](CONTRIBUTING.md).
+
+The code is under the [MIT licence](LICENSE). Fonts, emoji and models keep their own licences. Only clip and post videos you made
+or have permission to use, and follow each platform's rules.
