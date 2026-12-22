@@ -166,7 +166,19 @@ def info(url: str) -> dict:
     i = _yt(url, work)
     return {"title": i.get("title") or "", "uploader": i.get("uploader") or i.get("channel") or "",
             "duration": float(i.get("duration") or 0), "is_live": bool(i.get("is_live")),
-            "thumbnail": i.get("thumbnail") or "", "kind": i.get("_type") or "video"}
+            "thumbnail": i.get("thumbnail") or "", "kind": i.get("_type") or "video", "heatmap": i.get("heatmap") or []}
+
+
+def replayed(heatmap, duration) -> np.ndarray:
+    """YouTube's "most replayed" curve as one number per second: 0 for the usual, up to 1 for what people go back to.
+    Empty when YouTube has no curve (few views). The opening is left out: everyone passes through it."""
+    rows = [h for h in heatmap or [] if h["start_time"] >= duration * 0.02]
+    if len(rows) < 10:
+        return np.zeros(0)
+    typical, out = float(np.median([h["value"] for h in rows])), np.zeros(int(duration) + 1)
+    for h in rows:
+        out[int(h["start_time"]):int(h["end_time"]) + 1] = min(1, max(0, (h["value"] - typical - 0.12) / 0.4))
+    return out
 
 
 def youtube_words(url: str):

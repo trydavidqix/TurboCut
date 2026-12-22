@@ -10,6 +10,9 @@
 - **Never posted twice:** a post whose end is not known waits for a person, also after a crash or a retry.
 - Links keep trying until the campaign's 30 minutes are over, and an ended Content Rewards sign-in is reported.
 - Lighter: the Panel opens without waiting for the network, less memory set aside, no hidden animations.
+- **Most replayed:** the parts of a YouTube video that viewers go back to weigh in the choice of moments.
+- **Learns from the Panel:** what did best on your own channels guides the AI, once there is enough to compare.
+- **Cut silences:** an option for a video or a single clip, captions included.
 - Offline tests that run on Windows and Linux, and documentation in English and Portuguese.
 
 ## 2026-12-15

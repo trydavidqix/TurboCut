@@ -3578,7 +3578,8 @@ function drawAdd(variant) {
       <div class="ob wide"><label class="f"><span class="ot" style="margin:0">Description for every clip <span style="font-weight:400">(optional)</span></span>
         <textarea id="o_desc" rows="3" maxlength="2000" placeholder="Left empty, the AI writes a different one for each clip. Write it once here and it is the description of every clip, exactly as typed." aria-label="Description for every clip">${esc(c?.description_text || "")}</textarea></label></div>
       <div class="ob"><div class="ot cap-head"><span>Captions</span>
-        <label><input type="checkbox" id="o_captions" data-caption-toggle checked>Generate captions</label></div></div>
+        <label><input type="checkbox" id="o_captions" data-caption-toggle checked>Generate captions</label>
+        <label title="${L2("Pauses where nobody talks and nothing else is heard are taken out.", "Tira as pausas em que ninguém fala e não se ouve mais nada.")}"><input type="checkbox" id="o_tight">${L2("Cut silences", "Cortar silêncios")}</label></div></div>
       <div class="ob"><div class="ot">Part of the video</div><div class="range">
         <label>From<input id="o_from" type="number" min="0" placeholder="start" aria-label="From minute">min</label>${ic("arrowr")}
         <label>To<input id="o_to" type="number" min="0" placeholder="end" aria-label="Up to minute">min</label></div></div>
@@ -3694,6 +3695,7 @@ function jobOptions() {
   if ($("#o_hook")) { o.hook_text = $("#o_hook").value.trim(); o.description_text = $("#o_desc").value.trim(); }
   const capt = $("#o_captions");          // sent when it is off, or changed by hand: otherwise the style and the streamer decide
   if (capt && (!capt.checked || capt.dataset.overridden)) o.captions = capt.checked;
+  if ($("#o_tight")?.checked) o.tight = true;
   if ($("#o_lang")?.value) o.lang = $("#o_lang").value;      // the language spoken; creator pages use the saved value
   if ($("#o_caplang")?.value) o.cap_lang = $("#o_caplang").value;   // the captions' language
   if (n("#o_from") !== null) o.range_start = n("#o_from") * 60;
@@ -5929,9 +5931,9 @@ document.addEventListener("change", async e => {
       Object.assign(c, await send(`/api/creators/${encodeURIComponent(c.id)}`, {template: t.value}, "PUT"));
       toast(msg`New clips of ${c.name} use the ${tplOf(t.value)?.name || "chosen"} style.`, "ok"); hqNote();
     }
-    if (t.id === "cd_tpl") {
-      const j = jobOf(D.jid), c = j?.clips.find(x => x.id === D.cid), b = $("#clipdlg [data-act=cdremake]");
-      if (b) b.hidden = !c || t.value === (tplOf(c.template) ? c.template : "") || !t.value;
+    if (t.id === "cd_tpl" || t.id === "cd_tight") {
+      const b = $("#clipdlg [data-act=cdremake]");
+      if (b) b.hidden = !Object.keys(cdChanges()).length;
     }
   } catch (er) { toast(er.message, "bad"); }
 });
@@ -6161,7 +6163,7 @@ function drawClipDlg(full) {
       <div class="ce2-l"><div class="ce2-box"><div id="stage" class="ce2-vid">${stage}</div></div></div>
       <div class="ce2-r">
         <div class="ce3-head"><div><b title="${esc(c.title || c.hook || "")}">${esc(c.title || c.hook || tr("Untitled clip"))}</b>
-          <span>${fmt(c.end - c.start)}${cr ? ` · ${esc(cr.name)}` : ""}${c.score ? ` · ${esc(msg`Score ${c.score}`)}` : ""}</span>
+          <span>${fmt(c.end - c.start - (c.saved || 0))}${cr ? ` · ${esc(cr.name)}` : ""}${c.score ? ` · ${esc(msg`Score ${c.score}`)}` : ""}</span>
           ${cp ? `<span class="ce3-camp cc${cp.color}"><i></i>${esc(cp.name)}</span>` : ""}</div>
           <button class="btn icon ghost sm" data-act="closedlg" aria-label="Close">${ic("x")}</button></div>
         <div class="ce3-f"><label>Title <small id="cdsaved"></small>${S.status.ai?.ready ? ui`<button type="button" class="btn sm ghost ce3-ai" data-act="writetext">${ic("bolt")}Write again with AI</button>` : ""}</label><input data-tx="title" maxlength="100" value="${esc(c.title)}" placeholder="What the post is called"></div>
@@ -6172,6 +6174,7 @@ function drawClipDlg(full) {
         ${c.status === "done" ? ui`<div class="ce3-f"><button type="button" class="btn sm" data-act="cdcaps">${ic("edit")}Correct video captions</button><div id="cdcaps" aria-live="polite"></div></div>` : ""}
         ${["done", "error"].includes(c.status) ? ui`<div class="ce3-f"><label>Style</label><div class="ce3-tpl">${tplChip("cd_tpl", tplOf(c.template) ? c.template : "", {made: !tplOf(c.template)})}
           <button class="btn sm primary" data-act="cdremake" hidden>${ic("scissors")}Make again</button></div>
+          <label class="sch-acc" style="margin-top:8px"><input type="checkbox" id="cd_tight"${isTight(j, c) ? " checked" : ""}><span>${L2("Cut silences", "Cortar silêncios")}${c.saved ? L2(` (${c.saved} s taken out)`, ` (${c.saved} s tirados)`) : ""}</span></label>
           ${c.soft ? ui`<p class="hq-note">${ic("warn")}This video is low quality, so the zoomed-in part may look soft.</p>` : ""}</div>` : ""}
         <div class="ce3-line"></div>
         <div id="dposts"></div>
@@ -6191,6 +6194,13 @@ function drawClipDlg(full) {
   } else if (D.sig !== sig) { $("#stage").innerHTML = stage; vpWire(); }
   D.sig = sig; D.status = c.status;
   put($("#dposts"), c.status === "done" ? clipWhere(c, true) : "");
+}
+const isTight = (j, c) => c.tight ?? j.options?.tight ?? false;
+function cdChanges() {          // what was changed in the clip's window and needs it made again
+  const j = jobOf(D.jid), c = j?.clips.find(x => x.id === D.cid), t = $("#cd_tpl")?.value, cut = $("#cd_tight")?.checked, out = {};
+  if (c && t && t !== (tplOf(c.template) ? c.template : "")) out.template = t;
+  if (c && cut !== undefined && cut !== isTight(j, c)) out.tight = cut;
+  return out;
 }
 function clipCaptionsURL(job, clip) {
   return `/api/jobs/${encodeURIComponent(job)}/clips/${encodeURIComponent(clip)}/captions`;
@@ -6514,6 +6524,7 @@ function drawPanel() {
     <div class="card"><div class="card-head"><div><h2>${L2("Views per hour", "Views por hora")}</h2><p class="sub">${L2("Last 48 hours", "Últimas 48 horas")}</p></div></div>${pnBars(line, line[0][0], line[47][0])}</div>
     <div class="pn-two"><div class="card"><div class="card-head"><div><h2>${L2("Best time of day", "Melhor hora do dia")}</h2><p class="sub">${clock24[best] ? L2(`Most views come at ${best}:00.`, `A maioria das views chega às ${best}h.`) : L2("No readings yet.", "Ainda sem leituras.")}</p></div></div>${pnBars(clock24.map((n, h) => [h + "h", n]), "0h", "23h")}</div>
       <div class="card"><div class="card-head"><div><h2>${L2("Countries", "Países")}</h2><p class="sub">${cn ? L2(`Known for ${pnN(cn)} views`, `Conhecido em ${pnN(cn)} views`) : L2("Not enough views yet.", "Ainda sem views suficientes.")}</p></div></div>${pnShare(cs, pnC)}</div></div>
+    <p class="help">${d.learned.on ? L2(`The AI looks for more moments like your ${d.learned.best.length} best videos.`, `A IA procura mais momentos como os seus ${d.learned.best.length} melhores vídeos.`) : L2("The AI learns from your best videos once enough of them have been out for a day.", "A IA aprende com os seus melhores vídeos quando houver bastantes com um dia no ar.")}</p>
     <div class="card"><div class="card-head"><h2>${L2("Campaigns", "Campanhas")}</h2></div>${camps.length ? `<div class="pn-sc"><table class="pn-tb"><tr><th>${L2("Campaign", "Campanha")}</th><th>${L2("Videos", "Vídeos")}</th><th>Views</th><th>${L2("Average", "Média")}</th><th>EUA/RU/CA/AU</th><th>${L2("Estimate", "Estimado")}</th></tr>${camps.map(x => `<tr><td>${esc(x.c.name)}</td><td>${x.l.length}</td><td>${pnN(x.n)}</td><td>${pnN(Math.round(x.n / x.l.length))}</td><td>${pnP(x.t)}</td><td>${x.c.pool ? L2("Pool", "Prêmio") : "$" + x.e.toLocaleString(UI_LANGUAGE, {maximumFractionDigits: 2})}</td></tr>`).join("")}</table></div>` : `<p class="help">${L2("Nothing here yet.", "Nada aqui ainda.")}</p>`}</div>
     <div class="card"><div class="card-head"><div><h2>${L2("Videos", "Vídeos")}</h2><p class="sub">${L2("Good: reached the views the campaign needs to pay. Fair: a fifth of it. Poor: less.", "Bom: chegou nas views que a campanha exige para pagar. Médio: um quinto disso. Ruim: menos.")}</p></div><select data-pn="mark" style="width:auto" aria-label="${L2("Result", "Resultado")}">${opt("", L2("All results", "Todos os resultados"), s.mark)}${Object.entries(PN_MARK).map(([k, x]) => opt(k, L2(x[1], x[2]), s.mark)).join("")}</select></div>${list.map(v => pnVideo(v, d, s)).join("") || `<p class="help">${L2("Nothing here yet.", "Nada aqui ainda.")}</p>`}</div>`);
 }
@@ -7043,8 +7054,8 @@ document.addEventListener("click", async e => {
     if (a === "tour") return startTour();
     if (a === "whatsnew") return go("updates");
     if (a.startsWith("tpl") || a === "gotpls" || a === "cbopts" || a === "cbsave") return tplAct(a, d);
-    if (a === "cdremake") { const v = $("#cd_tpl")?.value; if (!v) return;
-      await send(`/api/jobs/${D.jid}/clips/${D.cid}/render`, {template: v}); toast(tr("Making it again in this style. Posts wait for the new version."), "ok"); await tick(); return drawClipDlg(true); }
+    if (a === "cdremake") { const v = cdChanges(); if (!Object.keys(v).length) return;
+      await send(`/api/jobs/${D.jid}/clips/${D.cid}/render`, v); toast(tr("Making it again in this style. Posts wait for the new version."), "ok"); await tick(); return drawClipDlg(true); }
     if (a === "settab") { e.preventDefault(); if (S.tplEdit?.dirty && !await ask(tr("Leave without saving?"), tr("Your changes to this style are lost."), tr("Leave"), true)) return;
       S.tplEdit = null; S.stab = d.k; remember("settings", d.k); return drawSettings(); }
     if (a === "updseen") { try { localStorage.setItem("turbocut_updated_seen", S.status.updated?.version || ""); } catch {} return drawShell(); }

@@ -125,7 +125,7 @@ def _trim_quiet_start(start, latest, levels, words, starts):
 
 
 def find_clips(words, levels, duration, title, limit, min_len, max_len, *, lang="en", game=None, chat=(),
-               query="", focus="", force=False, taken=()):
+               query="", focus="", force=False, taken=(), replayed=()):
     """Choose distinct clips from the current window. All timestamps start at the window's zero."""
     if duration < min_len or limit < 1:
         return []
@@ -161,11 +161,12 @@ def find_clips(words, levels, duration, title, limit, min_len, max_len, *, lang=
         categories = Counter(reactions[w] for w in terms if w in reactions)
         if not (matches or audio_hit or chat_hit or categories or terms & preference) and not (force and len(near) >= 2):
             continue
-        strength = min(1.0, 0.75 * audio_hit + 0.80 * chat_hit + 0.32 * sum(categories.values())
+        again = float(max(replayed[max(0, sec - 2):sec + 3], default=0))      # backs up another sign, never enough by itself
+        strength = min(1.0, 0.75 * audio_hit + 0.80 * chat_hit + 0.40 * again + 0.32 * sum(categories.values())
                        + 0.55 * bool(matches) + 0.17 * bool(terms & preference) + min(0.08, len(near) * 0.015))
-        options.append((strength, sec, start, end, bool(matches), audio_hit, chat_hit, categories.most_common(1)))
+        options.append((strength, sec, start, end, bool(matches), audio_hit, chat_hit, again, categories.most_common(1)))
     clips = []
-    for strength, sec, start, end, matched, sound, chat_burst, categories in sorted(options, reverse=True):
+    for strength, sec, start, end, matched, sound, chat_burst, again, categories in sorted(options, reverse=True):
         start = _trim_quiet_start(start, min(sec, end - min_len), levels, words, starts)
         if brain._overlaps(start, end, [*taken, *clips]):
             continue
@@ -176,6 +177,8 @@ def find_clips(words, levels, duration, title, limit, min_len, max_len, *, lang=
             reason.append("Pico de áudio" if _portuguese(lang) else "Audio peak")
         if chat_burst:
             reason.append("Atividade no chat" if _portuguese(lang) else "Chat activity")
+        if again:
+            reason.append("Trecho mais repetido" if _portuguese(lang) else "Most replayed")
         if not reason:
             reason.append("Trecho com fala" if _portuguese(lang) else "Spoken segment")
         w = words[bisect_left(starts, start):bisect_right(starts, end)]

@@ -42,6 +42,11 @@ Pick up to {n} moments that would work as standalone clips for someone who has n
 funny moments, fails, clutch plays, rage, shock, hot takes, or a short story with a payoff.
 """
 
+REPLAY_NOTE = """
+Lines marked (REPLAYED) are the parts viewers of this video go back to watch again. Look there first: when one holds a
+complete moment, it is worth more than a similar one nobody replayed.
+"""
+
 LIVE_NOTE = """
 This is a LIVE stream and the transcript is only the last few minutes, ending at {now:.0f} seconds.
 If a moment is still unfolding at the very end, leave it out; you will see it again in the next check.
@@ -112,11 +117,20 @@ def _searched(text) -> str:
         return ""
 
 
+def _learned() -> str:
+    """What did best on this person's own channels (the Panel), or '' while there is too little to go by."""
+    from . import metrics
+    try:
+        return metrics.note()
+    except Exception:  # noqa: BLE001 - only a hint: the clips are found without it too
+        return ""
+
+
 def _rules(min_len, max_len, transcript: str, about: str = "") -> str:
     """The rules and the transcript, with a note about English words in Arabic letters when the speech is in Arabic script."""
     note = ARABIC_NOTE if len(ARABIC_SCRIPT.findall(transcript)) > 40 else ""
     return RULES.format(min_len=min_len, max_len=max_len, transcript=transcript,
-                        language=note + _searched(f"{about} {transcript}"))
+                        language=note + _searched(f"{about} {transcript}") + _learned())
 
 
 # What the person clipping wants from these clips (a video, live stream or campaign). Their words steer the choice,
@@ -189,7 +203,7 @@ def _num(v, default=0.0):
 
 
 def _fmt(lines):
-    return "\n".join(f"[{l['s']:.1f}] {'(LOUD) ' if l['loud'] else ''}{'(CHAT) ' if l.get('chat') else ''}{_safe(l['text'], 2000)}"
+    return "\n".join(f"[{l['s']:.1f}] {'(LOUD) ' if l['loud'] else ''}{'(CHAT) ' if l.get('chat') else ''}{'(REPLAYED) ' if l.get('replayed') else ''}{_safe(l['text'], 2000)}"
                      for l in lines)
 
 
@@ -225,7 +239,7 @@ def _overlaps(s, e, others):
     return any(min(e, k["end"]) - max(s, k["start"]) > 0.3 * (e - s) for k in others)
 
 
-def make_lines(words, loud=None, chat=None):
+def make_lines(words, loud=None, chat=None, replayed=()):
     """Group words into caption-ish lines: [{'s','e','text','loud'}]."""
     lines, cur = [], []
 
@@ -237,7 +251,8 @@ def make_lines(words, loud=None, chat=None):
                 seg = loud[int(s): int(e) + 1]
                 is_loud = bool(len(seg) and seg.max() > 1.5)
             lines.append({"s": s, "e": e, "text": " ".join(w["w"] for w in cur), "loud": is_loud,
-                          "chat": bool(chat and chat(s, e))})
+                          "chat": bool(chat and chat(s, e)),
+                          "replayed": max(replayed[int(s): int(e) + 1], default=0) > 0.3})
             cur.clear()
 
     for w in words:
@@ -443,12 +458,12 @@ even if they are only mildly good. Still start on a full sentence and end after 
 
 
 def find_clips(words, db, duration, title="", uploader="", max_clips=6, min_len=15, max_len=60, log=print, game=None,
-               force=False, focus=""):
+               force=False, focus="", replayed=()):
     """The best moments of a video, picked by the AI. With force, it is asked to return its best moments instead of
     none. Raises NoAI when it could not be reached at all. `focus`: what the person clipping wants (a campaign's
-    "what to look for"); `game`: the game being played, for its own rules and tags."""
+    "what to look for"); `game`: the game being played, for its own rules and tags; `replayed`: media.replayed."""
     z = local_loud_zscore(db)
-    lines = make_lines(words, z)
+    lines = make_lines(words, z, replayed=replayed)
     if not lines:
         return [], {"model": None, "note": "No speech found."}
     found, used_model, tokens = [], None, 0
@@ -465,7 +480,7 @@ def find_clips(words, db, duration, title="", uploader="", max_clips=6, min_len=
         if len(chunk) < 3:
             continue
         prompt = (HEAD.format(title=_safe(title) or "unknown", uploader=_safe(uploader) or "unknown", n=per_window)
-                  + extra + (FORCE_NOTE.format(n=per_window) if force else "") + _focus(focus)
+                  + (REPLAY_NOTE if any(l["replayed"] for l in chunk) else "") + extra + (FORCE_NOTE.format(n=per_window) if force else "") + _focus(focus)
                   + editorial.examples("speech")
                   + _rules(min_len, max_len, _fmt(chunk), f"{title} {games.name_of(game) or ''}"))
         if force:

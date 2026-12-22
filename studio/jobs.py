@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import ai, brain, config, creators, ctx, facecam, fetch_model, games, hashtags, load, local_highlights, media, quality, render, review, roman, safe, templates, transcribe, usage
+from . import ai, brain, config, creators, ctx, facecam, fetch_model, games, hashtags, load, local_highlights, media, quality, render, review, roman, safe, templates, tighten, transcribe, usage
 
 class _FairQueue:
     """Whose video is next. Each person has their own line and the lines take turns, so someone who adds ten
@@ -114,7 +114,7 @@ _lock = threading.RLock()
 on_clip_ready: list = []   # callbacks (job, clip), run once when a clip first finishes
 
 DEFAULTS = {"max_clips": 6, "min_len": 15, "max_len": 60, "style": "bounce", "layout": "blur", "quality": 720,
-            "range_start": None, "range_end": None, "captions": True, "hook_text": "", "description_text": "",
+            "range_start": None, "range_end": None, "captions": True, "tight": False, "hook_text": "", "description_text": "",
             "lang": "en", "highlight_engine": "ai",        # lang: the language spoken
             "template": "", "cap_lang": ""}   # cap_lang: the captions' language ("" is the language spoken)
 
@@ -132,9 +132,9 @@ def clean_options(options) -> dict:
     """Only known settings, each inside its allowed range. Raises ValueError on nonsense."""
     out = {}
     for k, v in (options if isinstance(options, dict) else {}).items():
-        if k == "captions":
+        if k in ("captions", "tight"):                 # tight: the silences are taken out of the clip
             if not isinstance(v, bool):
-                raise ValueError("Captions must be on or off.")
+                raise ValueError("Captions must be on or off." if k == "captions" else "Cutting silences must be on or off.")
             out[k] = v
             continue
         if k in ("hook_text", "description_text"):     # kept even when empty: it clears the creator's own text for this video
@@ -620,8 +620,7 @@ def _request_render(jid, cid, changes: dict):
     job = _jobs[jid]
     clip = next(c for c in job["clips"] if c["id"] == cid)
     new = dict(clip)
-    if "captions" in changes:
-        new.update(clean_options({"captions": changes["captions"]}))
+    new.update(clean_options({k: changes[k] for k in ("captions", "tight") if k in changes}))
     for k in ("start", "end"):
         if k in changes:
             try:
@@ -1058,7 +1057,9 @@ def render_one(job, clip, words):
         clips_dir.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="render-", dir=clips_dir) as pending:
             stage = Path(pending)
+            src, saved = _tightened(job, clip, src, stage, local, near)
             out = render.render_clip(src, stage, clip["id"], local, near, job["width"], job["height"], extras=extras)
+            (stage / TIGHT).unlink(missing_ok=True)
             with _lock:
                 # An expired attempt must not replace the retry's files or cause a post.
                 if job.get("cancel_asked") or clip.get("render_attempt") != attempt or clip["status"] != "rendering":
@@ -1068,7 +1069,7 @@ def render_one(job, clip, words):
                 for file in stage.iterdir():
                     file.replace(clips_dir / file.name)
                 clip.pop("render_attempt", None)
-                clip.update(out, status="done", version=clip.get("version", 0) + 1, error=None, caption_source=caption_source)
+                clip.update(out, saved=saved, status="done", version=clip.get("version", 0) + 1, error=None, caption_source=caption_source)
         if clip["version"] == 1:
             clip.setdefault("made_at", time.time())
             creators.log(job["creator"], f"Clip ready (score {clip['score']}): {clip['title'] or clip['hook']}")
@@ -1086,6 +1087,24 @@ def render_one(job, clip, words):
             clip.update(status="error", error=safe.friendly(e, 400))
         creators.log(job["creator"], f"Clip failed: {safe.friendly(e, 200)}")
     save(job)
+
+
+TIGHT = "tight.mkv"
+
+
+def _tightened(job, clip, src: Path, stage: Path, local: dict, near: list) -> tuple:
+    """(the video to make the clip from, seconds taken out). With the silences cut, `local` and `near` move to the new
+    clock. A clip that was long enough for its video's shortest length still is afterwards."""
+    if not clip.get("tight", (job.get("options") or {}).get("tight", False)):
+        return src, 0
+    length = local["end"] - local["start"]
+    least = min(length, float((job.get("options") or {}).get("min_len") or 3))
+    got = tighten.apply(src, stage / TIGHT, local["start"], local["end"], near, least)
+    if not got:
+        return src, 0
+    local.update(start=0.0, end=got[0])
+    near[:] = got[1]
+    return stage / TIGHT, round(length - got[0], 1)
 
 
 CLIP_MINUTES = float(config.env("TURBOCUT_CLIP_MINUTES", "15"))     # the longest one clip may take to make
@@ -1505,7 +1524,7 @@ def _run_job(job):
         if speech != fetch_model.DEFAULT and not remote_speech and not could_borrow and fetch_model.status(speech) == "missing":
             fetch_model.ensure(speech, start=False)      # says what to do, before any time is spent on the download
     fetch = ThreadPoolExecutor(1)
-    video = None
+    video, replayed = None, ()
 
     def download_video():
         with _show_download(job, "video") as report:
@@ -1521,6 +1540,7 @@ def _run_job(job):
             raise RuntimeError("This link is a live stream, so it would never finish downloading. Open the creator, "
                                "put this link under Setup, and press Start recording instead.")
         _set(job, title=meta["title"], uploader=meta["uploader"], duration=meta["duration"])
+        replayed = media.replayed(meta["heatmap"], meta["duration"])
         if not job.get("thumb") and media.save_thumb(d, url=src["url"]):
             _set(job, thumb=True)
         usage.set_context(job["creator"], meta["title"])
@@ -1732,13 +1752,14 @@ def _run_job(job):
         s0 = int((a - lo) / 16000)
         duration = (b - a) / 16000
         levels = db[s0:s0 + math.ceil(duration)]
+        again = replayed[int(shift):int(shift + duration) + 1]
         args = (job["title"], job["uploader"], quota, int(o["min_len"]), int(o["max_len"]))
         try:
             if on_machine:
                 _set(job, stage="Finding moments with the local engine" + where)
                 found = local_highlights.find_clips(bw, levels, duration, job["title"], quota, int(o["min_len"]), int(o["max_len"]),
                                                      lang=job.get("lang") or speech, game=game, query=query,
-                                                     focus=o.get("focus", ""), force=forcing)
+                                                     focus=o.get("focus", ""), force=forcing, replayed=again)
                 result = {}
             elif query:
                 _set(job, stage="Searching for the requested moment" + where)
@@ -1757,7 +1778,7 @@ def _run_job(job):
                         raise brain.NoAI(str(fallback)) from fallback
             else:
                 found, result = brain.find_clips(bw, levels, duration, *args, notes.append, game=game,
-                                                 force=bool(o.get("force")), focus=o.get("focus", ""))
+                                                 force=bool(o.get("force")), focus=o.get("focus", ""), replayed=again)
         except brain.NoAI as e:
             if not job["clips"]:
                 raise RuntimeError(f"No clips were made. {e}") from e
