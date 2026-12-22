@@ -6,7 +6,7 @@ from pathlib import Path
 
 import json
 
-from . import accounts, alerts, config, creators, ctx, jobs, live
+from . import accounts, alerts, config, creators, ctx, jobs, live, window_accounts
 
 _lock = threading.RLock()
 _FILE = config.DATA_DIR / "posts.json"
@@ -48,7 +48,9 @@ def _mirror(p):
     job = jobs.get(p["job"])
     clip = next((c for c in job["clips"] if c["id"] == p["clip"]), None) if job else None
     if clip is not None:
-        clip.setdefault("posts", {})[p["id"]] = {k: p.get(k) for k in ("account", "account_name", "platform", "status", "url", "due_at", "error", "processing")}
+        fields = ("account", "account_name", "platform", "status", "url", "due_at", "error", "processing",
+                  "youtube_state", "youtube_visibility")
+        clip.setdefault("posts", {})[p["id"]] = {k: p.get(k) for k in fields}
         jobs.save(job)
 
 
@@ -81,7 +83,7 @@ def _when(at) -> float:
     return max(t, time.time())
 
 
-def enqueue(job, clip, account_ids, now=False, at=None, day=None, gap_min=None, cap=None) -> list:
+def enqueue(job, clip, account_ids, now=False, at=None, day=None, gap_min=None, cap=None, paid=None, link=None) -> list:
     c = creators.get(job["creator"]) or creators.DEFAULTS
     gap_min = c["post_gap_min"] if gap_min is None else gap_min    # a campaign's auto-post brings its own spacing
     cap = c["daily_cap"] if cap is None else cap
@@ -114,7 +116,10 @@ def enqueue(job, clip, account_ids, now=False, at=None, day=None, gap_min=None, 
                  "account": aid, "account_name": acc["name"], "platform": acc["platform"], "status": "scheduled",
                  "due_at": due, "created": time.time(), "title": clip.get("title") or clip.get("hook") or "Clip",
                  "score": clip.get("score", 0), "tries": 0, "url": "", "remote_id": "", "error": None, "views": None,
+                 "paid": bool(job.get("campaign")) if paid is None else bool(paid),     # YouTube's "paid promotion" box
                  "now": bool(now)}     # "Post now" was pressed: it goes out even while posting is paused
+            if link:
+                p["link"] = dict(link)     # the campaign its link is handed in to once it is public (see central.py)
             _posts.append(p)
             made.append(p)
         _save()
@@ -185,7 +190,20 @@ def _post(p):
         path = Path(job["dir"]) / "clips" / clip["file"]
         creator = creators.get(job["creator"]) or dict(creators.DEFAULTS, name="clips")
         title, cap = clip.get("title") or clip.get("hook") or "Clip", _caption(clip, creator)
-        if acc["platform"] == "youtube":
+        must = (p.get("link") or {}).get("must")      # what the campaign wants first in the caption
+        if must:
+            if acc["platform"] == "youtube":
+                cap = cap if must.lower() in cap.lower() else f"{must}\n\n{cap}"
+            else:
+                title = title if title.lower().startswith(must.lower()) else f"{must} {title}"
+        if acc.get("profile"):       # signed in by hand in the accounts window: posted through it
+            if acc["platform"] == "youtube":
+                text = "\n\n".join(x for x in (cap, "" if "#shorts" in cap.lower() else "#Shorts") if x)
+                rid, url = window_accounts.youtube_upload(acc, path, title, text, creator["privacy"], paid=p.get("paid", False))
+                p.update(youtube_state="processed", youtube_visibility=creator["privacy"])
+            else:
+                rid, url = window_accounts.tiktok_upload(acc, path, f"{title}\n\n{cap}", creator["privacy"])
+        elif acc["platform"] == "youtube":
             rid, url = accounts.youtube_upload(acc, path, title, cap + "\n\n#Shorts", clip.get("hashtags", []), creator["privacy"])
         elif acc["platform"] == "instagram":
             rid, url = accounts.instagram_upload(acc, path, f"{title}\n\n{cap}", job["id"])
@@ -193,10 +211,11 @@ def _post(p):
             rid, url = accounts.tiktok_upload(acc, path, f"{title}\n\n{cap}", creator["privacy"])
         else:
             raise RuntimeError("That kind of account is no longer supported.")
-        if acc["platform"] == "youtube":
+        if acc["platform"] == "youtube" and not acc.get("profile"):
             # the file is there, but YouTube still processes it (its link shows "processing" until then): the post
             # stays "posting" and becomes "posted" once YouTube says it's ready to watch (_processing below)
-            p.update(status="posting", processing=True, uploaded_at=time.time(), remote_id=rid, url=url, error=None)
+            p.update(status="posting", processing=True, uploaded_at=time.time(), remote_id=rid, url=url, error=None,
+                     youtube_state="uploaded", youtube_visibility="unknown")
         else:
             p.update(status="posted", posted_at=time.time(), remote_id=rid, url=url, error=None)
             creators.log(p["creator"], f"Posted to {acc['name']}: {title}")
@@ -222,6 +241,8 @@ def _post(p):
             return
         p["tries"] += 1
         p["error"] = str(e)[-300:]
+        if isinstance(e, window_accounts.Uploaded):
+            p["tries"] = 3             # it may be up there already: only a person decides to send it again
         if p["tries"] < 3 and clip and acc:
             p.update(status="scheduled", due_at=time.time() + 600)  # try again in 10 minutes
         else:
@@ -260,7 +281,7 @@ def _run():
                 pass
 
 
-PROCESSING_MAX = 3 * 3600      # YouTube is still busy after this long: counted as posted (the video is there)
+PROCESSING_MAX = 3 * 3600      # Warn locally after this delay. Only an explicit result can complete the upload.
 REASONS = {"duplicate": "YouTube found it's the same as a video already on the channel.",
            "length": "YouTube says the video is too long.", "copyright": "YouTube rejected it for copyright.",
            "uploadAborted": "The upload stopped before it finished.", "tooSmall": "YouTube says the file is too small.",
@@ -278,6 +299,14 @@ def _processing():
 GONE_CHECK, _gone_at = 6 * 3600, [0.0]
 
 
+def _read_youtube_states(acc, posts):
+    ids = [p["remote_id"] for p in posts if p.get("remote_id")]
+    try:
+        return accounts.youtube_states(acc, ids) if acc and ids else {}
+    except Exception:  # A failed read is not permission to re-upload.
+        return {}
+
+
 def check_gone(days=14):
     """Every few hours: YouTube posts from the last two weeks that YouTube no longer has (deleted on the channel, or
     taken down) stop showing as posted, and say what happened."""
@@ -289,14 +318,18 @@ def check_gone(days=14):
             with ctx.as_user(uid):
                 for aid in {p["account"] for p in recent if p["user"] == uid}:
                     acc = accounts.get(aid)
+                    if acc and acc.get("profile"):
+                        continue               # no API access to ask with
                     ps = [p for p in recent if p["user"] == uid and p["account"] == aid]
-                    if not acc:
-                        continue
-                    states = accounts.youtube_states(acc, [p["remote_id"] for p in ps])
+                    states = _read_youtube_states(acc, ps)
                     for p in ps:
-                        state, why = states.get(p["remote_id"], ("processed", ""))
+                        state, why, visibility = states.get(p["remote_id"], ("unknown", "", "unknown"))
+                        updated = (state, visibility) != (p.get("youtube_state"), p.get("youtube_visibility"))
+                        p.update(youtube_state=state, youtube_visibility=visibility)
                         if state in ("deleted", "rejected"):
                             p.update(status="failed", removed=True, error=REASONS.get(why) or "This video is no longer on YouTube: it was deleted on the channel or taken down by YouTube.")
+                            updated = True
+                        if updated:
                             _mirror(p)
                             changed = True
         except Exception:  # noqa: BLE001 - looked at again next time
@@ -321,25 +354,25 @@ def check_processing():
                 for aid in {p["account"] for p in mine}:
                     acc = accounts.get(aid)
                     ps = [p for p in mine if p["account"] == aid]
-                    if not acc:
-                        for p in ps:
-                            p.update(status="failed", processing=False, error="That account was disconnected.")
-                            _mirror(p)
-                        continue
-                    states = accounts.youtube_states(acc, [p["remote_id"] for p in ps])
+                    states = _read_youtube_states(acc, ps)
                     for p in ps:
-                        state, why = states.get(p["remote_id"], ("uploaded", ""))
-                        late = time.time() - p.get("uploaded_at", time.time()) > PROCESSING_MAX
-                        if state == "processed" or (state == "uploaded" and late):
+                        state, why, visibility = states.get(p.get("remote_id"), ("unknown", "", "unknown"))
+                        prior = (p.get("youtube_state"), p.get("youtube_visibility"), p.get("error"))
+                        p.update(youtube_state=state, youtube_visibility=visibility)
+                        if state == "processed":  # "posted" tracks completed delivery, not public visibility.
                             p.update(status="posted", processing=False, posted_at=time.time(), error=None)
-                            creators.log(p["creator"], f"Posted to {p['account_name']}: {p.get('title', '')}")
+                            creators.log(p["creator"], f"YouTube processed the upload (visibility: {visibility}).")
                         elif state in ("failed", "rejected", "deleted"):
                             msg = REASONS.get(why) or ("The video was deleted on YouTube." if state == "deleted" else f"YouTube couldn't finish the video ({why or state}).")
                             p.update(status="failed", processing=False, error=msg)
                             creators.log(p["creator"], f"Post failed on {p['account_name']}: {msg}")
                             alerts.notify(f"post failed on {p['account_name']} ({p.get('title', '')}): {msg}", kind="post")
                         else:
-                            continue
+                            late = time.time() - (p.get("uploaded_at") or 0) >= PROCESSING_MAX
+                            warning = "YouTube processing unconfirmed. Check YouTube Studio before any new upload."
+                            p["error"] = warning if late or state == "unknown" else None
+                            if prior == (state, visibility, p["error"]):
+                                continue
                         _mirror(p)
         except Exception:  # noqa: BLE001 - asked again in 20 seconds
             pass
@@ -350,7 +383,7 @@ def check_processing():
 def _stats_for(recent):
     for aid in {p["account"] for p in recent if p["platform"] == "youtube"}:
         acc = accounts.get(aid)
-        if acc:
+        if acc and not acc.get("profile"):
             views = accounts.youtube_views(acc, [p["remote_id"] for p in recent if p["account"] == aid])
             for p in recent:
                 if p["account"] == aid and p["remote_id"] in views:

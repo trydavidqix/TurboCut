@@ -657,6 +657,8 @@ def _request_render(jid, cid, changes: dict):
     new.pop("draft", None)
     clip.update(new, status="queued")
     clip.pop("draft", None)
+    if "look" not in new:              # a new layout or caption style: the old style's look must not win over it
+        clip.pop("look", None)
     save(job)
     _q.put(("clip", jid, cid))
 

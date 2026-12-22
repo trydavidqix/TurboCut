@@ -27,8 +27,8 @@ from starlette.exceptions import HTTPException as HTTPError
 from . import admin as admins
 from . import campaigns, discover, rising
 from . import account, load, shortcut, updates
-from . import (accounts, ai, alerts, auth, brain, config, creators, ctx, db, editorial, i18n, jobs, live, media, posting,
-               profiles, render, safe, templates, transcribe, usage)
+from . import (accounts, ai, ai_session, alerts, auth, brain, central, config, creators, ctx, db, editorial, i18n, jobs, live, media, metrics, posting,
+               profiles, render, safe, templates, transcribe, trends, usage, window_accounts)
 
 from . import tools as _tools  # noqa: E402
 
@@ -113,6 +113,9 @@ def _startup():
     jobs.start()
     live.start()
     posting.start()
+    central.start()
+    metrics.start()
+    trends.start()
     updates.note_version(used_before=any(config.USERS_DIR.glob("*/*")))
     updates.start(idle=_nothing_running)   # looks for a newer TurboCut every minute, in the background
     discover.warm_up()
@@ -810,7 +813,7 @@ def status(request: Request):
     language = i18n.locale(request)
     return {"user": auth.public(me_), "update": updates.latest() if me_.is_admin else None, "updater": updates.state() if me_.is_admin and (updates.latest() or updates.auto_on()) else None,
             "updated": updates.updated() if me_.is_admin else None, "accounts": config.ACCOUNTS, "disk_full": load.disk_full(), "no_ffmpeg": bool(_tools.missing()), "links": {"repo": config.REPO_URL, "follow": config.FOLLOW_URL}, "ai": usage.brief(), "unread": notices.unread(),
-            "tour": not accounts.settings()["tour_done"], "ask_rating": _ask_rating(),
+            "local_window": not config.ACCOUNTS, "tour": not accounts.settings()["tour_done"], "ask_rating": _ask_rating(),
             "youtube": accounts.youtube_ready(), "connect": {p: accounts.can_connect(p) and (accounts.app_open(p) or bool(getattr(me_, "is_admin", False))) for p in accounts.PLATFORM_NAMES}, "open": {p: accounts.can_connect(p) and accounts.app_open(p) for p in accounts.PLATFORM_NAMES}, "max_upload_mb": config.MAX_UPLOAD_MB, "upload_part_mb": config.UPLOAD_PART_MB, "max_batch": config.MAX_ACTIVE_JOBS_PER_USER,
             "styles": {k: i18n.text(v["label"], language) for k, v in render.STYLES.items()},
             "layouts": {k: i18n.text(v, language) for k, v in render.LAYOUTS.items()}, "speech": _speech_brief(language),
@@ -2444,6 +2447,41 @@ def ai_test(request: Request):
         raise HTTPException(502, ai.explain(e) or "The AI did not answer. Check the key and the model, then try again.")
 
 
+@app.get("/api/ai/session")
+def ai_session_get(request: Request, fresh: bool = False):
+    _admin(request)
+    return ai_session.overview(fresh)
+
+
+@app.post("/api/ai/session")
+def ai_session_switch(request: Request, body: dict = Body(...)):
+    _admin(request)
+    _throttle("aitest:" + ctx.uid(), 20, 600)
+    try:
+        out = ai_session.switch(str(body.get("provider") or ""), str(body.get("model") or ""))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except ai.AIError as e:
+        raise HTTPException(502, str(e))
+    finally:
+        usage.forget_all()
+        ctx.bump()
+    return out
+
+
+@app.post("/api/ai/session/login")
+def ai_session_login(request: Request, body: dict = Body(...)):
+    _admin(request)
+    _throttle("ailogin:" + ctx.uid(), 6, 600)
+    if config.ACCOUNTS:          # the window opens on the server's screen: only for a TurboCut on the person's own computer
+        raise HTTPException(404)
+    try:
+        ai_session.login(str(body.get("provider") or ""))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True}
+
+
 # ---------------------------------------------------------------- editorial references
 @app.get("/api/editorial")
 def editorial_list(request: Request):
@@ -2567,6 +2605,22 @@ def put_settings(body: dict = Body(...)):
 @app.get("/api/accounts")
 def list_accounts():
     return accounts.list_accounts()
+
+
+@app.post("/api/accounts/window")
+def window_sign_in(request: Request, body: dict = Body(...)):
+    """Connect by signing in in a Chrome window on this computer; "done" reads which accounts are there."""
+    _admin(request)
+    if config.ACCOUNTS:          # the window opens on the server's screen: only for a TurboCut on the person's own computer
+        raise HTTPException(404)
+    _throttle("window:" + ctx.uid(), 40, 600)
+    platform = str(body.get("platform") or "")
+    try:
+        if body.get("done"):
+            return {"accounts": window_accounts.finish(platform, str(body.get("profile") or ""))}
+        return window_accounts.begin(platform)
+    except (ValueError, RuntimeError) as e:
+        raise HTTPException(400, str(e))
 
 
 @app.delete("/api/accounts/{aid}")
@@ -2708,12 +2762,117 @@ def add_posts(body: dict = Body(...)):
     if not clip or clip.get("status") != "done":
         raise HTTPException(404, "That clip is not ready")
     try:
-        made = posting.enqueue(job, clip, [str(a) for a in body.get("accounts", [])][:20], now=bool(body.get("now")), at=body.get("at"), day=body.get("day"))
+        made = posting.enqueue(job, clip, [str(a) for a in body.get("accounts", [])][:20], now=bool(body.get("now")), at=body.get("at"), day=body.get("day"),
+                               paid=body.get("paid"))
     except ValueError as e:
         raise HTTPException(400, str(e))
     if not made:
         raise HTTPException(400, "Nothing was queued. Pick at least one account this clip has not already gone to.")
     return {"queued": len(made), "paused": accounts.settings()["paused"]}
+
+
+def _central(request: Request):
+    """Central works through windows on this computer: only for a TurboCut on the person's own machine."""
+    _admin(request)
+    if config.ACCOUNTS:
+        raise HTTPException(404)
+
+
+@app.get("/api/central")
+def central_state(request: Request):
+    _central(request)
+    return central.state()
+
+
+@app.post("/api/central/{what}")
+def central_do(what: str, request: Request, body: dict = Body(...)):
+    _central(request)
+    _throttle("central:" + ctx.uid(), 120, 600)
+    names = lambda k: [str(x) for x in body.get(k) or []][:500] if isinstance(body.get(k) or [], list) else []  # noqa: E731
+    try:
+        if what == "campaign":
+            return central.set_campaign(str(body.get("key") or ""), ok=body.get("ok"), platforms=names("platforms") if "platforms" in body else None, must=body.get("must"))
+        if what == "mark":
+            central.mark(names("clips"), bool(body.get("used", True)))
+        elif what == "plan":
+            return central.plan(names("campaigns"), names("accounts"), body.get("start"), body.get("gap") or 20, body.get("each") or 1)
+        elif what == "approve":
+            rows = body.get("rows")
+            return {"queued": central.approve([r for r in rows if isinstance(r, dict)] if isinstance(rows, list) else [])}
+        elif what == "resend":
+            central.resend(str(body.get("id") or ""))
+        elif what == "signin":
+            return central.sign_in(bool(body.get("done")))
+        else:
+            raise HTTPException(404)
+    except (ValueError, TypeError, RuntimeError) as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True}
+
+
+@app.get("/api/panel")
+def panel_state(request: Request):
+    _central(request)
+    return metrics.state()
+
+
+@app.get("/api/panel/cover/{key}")
+def panel_cover(key: str, request: Request):
+    _central(request)
+    f = metrics.cover(key)
+    if not f:
+        raise HTTPException(404)
+    return FileResponse(f, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
+
+
+@app.post("/api/panel/refresh")
+def panel_refresh(request: Request):
+    _central(request)
+    _throttle("panel:" + ctx.uid(), 12, 600)
+    return {"started": metrics.refresh(force=True)}
+
+
+@app.post("/api/panel/campaign")
+def panel_campaign(request: Request, body: dict = Body(...)):
+    _central(request)
+    try:
+        metrics.set_campaign(str(body.get("video") or ""), str(body.get("campaign") or ""))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True}
+
+
+@app.get("/api/trends")
+def trends_state(request: Request):
+    _central(request)
+    return trends.state()
+
+
+@app.post("/api/trends/topics")
+def trends_topics(request: Request, body: dict = Body(...)):
+    _central(request)
+    try:
+        trends.set_topics(body.get("topics"))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"started": trends.refresh()}
+
+
+@app.post("/api/trends/check")
+def trends_check(request: Request, body: dict = Body(...)):
+    _central(request)
+    _throttle("trends-check:" + ctx.uid(), 40, 600)
+    try:
+        return trends.check(str(body.get("text") or ""))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/trends/refresh")
+def trends_refresh(request: Request):
+    _central(request)
+    _throttle("trends:" + ctx.uid(), 12, 600)
+    return {"started": trends.refresh()}
 
 
 @app.get("/api/schedule")

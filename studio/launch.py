@@ -58,7 +58,11 @@ def _window(url: str):
         # Its own profile, so the extensions and tabs of the person's browser never open with it: Social Stream Ninja
         # reopened its "Keep Open" tab every time it was closed.
         subprocess.Popen([str(program), f"--app={url}", f"--user-data-dir={Path(config.DATA_DIR).resolve() / 'window'}", "--no-first-run",
-                          "--no-default-browser-check", "--disable-extensions", "--disable-sync", "--disable-background-mode"],
+                          "--no-default-browser-check", "--disable-extensions", "--disable-sync", "--disable-background-mode",
+                          # Keeps working behind other windows: Chrome otherwise slows a hidden or covered window's page,
+                          # and a file being sent from it stalls until it is in front again.
+                          "--disable-background-timer-throttling", "--disable-backgrounding-occluded-windows",
+                          "--disable-renderer-backgrounding", "--disable-features=CalculateNativeWinOcclusion,IntensiveWakeUpThrottling"],
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     else:
         webbrowser.open(url)

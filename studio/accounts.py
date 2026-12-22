@@ -319,6 +319,17 @@ def _put(acc):
         _write("accounts.json", rest + [acc])
 
 
+def window_accounts() -> list:
+    """Accounts signed in by hand in TurboCut's accounts window (see window_accounts.py)."""
+    return [a for a in _all() if a.get("profile")]
+
+
+def window_save(a: dict) -> dict:
+    acc = {**a, "added": (get(a["id"]) or {}).get("added") or time.time()}
+    _put(acc)
+    return {k: acc[k] for k in ("id", "platform", "name", "detail")}
+
+
 def remove(aid):
     with _lock:
         _write("accounts.json", [a for a in _all() if a["id"] != aid])
@@ -386,24 +397,28 @@ def youtube_upload(acc, path: Path, title: str, description: str, tags: list, pr
 
 
 def youtube_states(acc, ids: list) -> dict:
-    """{video id: (state, why)} for uploaded videos: "processed" once YouTube has finished with it and it can be
-    watched, "uploaded" while YouTube is still processing, or "failed" / "rejected" / "deleted" (why: YouTube's reason)."""
-    out = {}
+    """Map each requested id to (upload state, reason, visibility). Missing data proves neither deletion nor publication."""
+    out = dict.fromkeys(ids, ("unknown", "", "unknown"))
     for i in range(0, len(ids), 50):
         r = _check(httpx.get("https://www.googleapis.com/youtube/v3/videos",
                              params={"part": "status,processingDetails", "id": ",".join(ids[i:i + 50])},
                              headers={"Authorization": f"Bearer {_yt_token(acc)}"}, timeout=30), "Checking the YouTube upload").json()
-        seen = set()
-        for it in r.get("items", []):
+        for it in r.get("items") or []:
+            if it.get("id") not in out:
+                continue
             st = it.get("status") or {}
-            seen.add(it["id"])
-            state = st.get("uploadStatus") or "uploaded"
-            if (it.get("processingDetails") or {}).get("processingStatus") == "failed":
+            state = st.get("uploadStatus")
+            phase = (it.get("processingDetails") or {}).get("processingStatus")
+            if phase == "failed":
                 state = "failed"
-            out[it["id"]] = (state, st.get("failureReason") or st.get("rejectionReason") or "")
-        for v in ids[i:i + 50]:
-            if v not in seen:
-                out[v] = ("deleted", "")
+            elif state not in ("uploaded", "processed", "failed", "rejected", "deleted"):
+                state = "unknown"
+            elif state == "processed" and phase not in (None, "succeeded"):
+                state = "unknown"
+            visibility = st.get("privacyStatus")
+            if visibility not in ("private", "unlisted", "public"):
+                visibility = "unknown"
+            out[it["id"]] = (state, st.get("failureReason") or st.get("rejectionReason") or "", visibility)
     return out
 
 

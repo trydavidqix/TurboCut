@@ -104,10 +104,20 @@ ARABIC_NOTE = ("- The transcript is in Arabic letters. Speakers often mix in Eng
                "words they are.\n")
 
 
-def _rules(min_len, max_len, transcript: str) -> str:
+def _searched(text) -> str:
+    """What people search for on this subject (the Trending page), or '' when nothing is known."""
+    from . import trends
+    try:
+        return trends.note(text)
+    except Exception:  # noqa: BLE001 - only a hint: the clips are found without it too
+        return ""
+
+
+def _rules(min_len, max_len, transcript: str, about: str = "") -> str:
     """The rules and the transcript, with a note about English words in Arabic letters when the speech is in Arabic script."""
     note = ARABIC_NOTE if len(ARABIC_SCRIPT.findall(transcript)) > 40 else ""
-    return RULES.format(min_len=min_len, max_len=max_len, transcript=transcript, language=note)
+    return RULES.format(min_len=min_len, max_len=max_len, transcript=transcript,
+                        language=note + _searched(f"{about} {transcript}"))
 
 
 # What the person clipping wants from these clips (a video, live stream or campaign). Their words steer the choice,
@@ -458,7 +468,7 @@ def find_clips(words, db, duration, title="", uploader="", max_clips=6, min_len=
         prompt = (HEAD.format(title=_safe(title) or "unknown", uploader=_safe(uploader) or "unknown", n=per_window)
                   + extra + (FORCE_NOTE.format(n=per_window) if force else "") + _focus(focus)
                   + editorial.examples("speech")
-                  + _rules(min_len, max_len, _fmt(chunk)))
+                  + _rules(min_len, max_len, _fmt(chunk), f"{title} {games.name_of(game) or ''}"))
         if force:
             prompt = prompt.replace("Skip weak moments. Fewer strong clips beat many weak ones. Return [] if nothing is worth clipping.",
                                     "Pick the strongest moments there are, even if they are only mildly good. Never return [].")
@@ -518,7 +528,7 @@ def find_moments(words, loudness, duration, query, view, title, uploader, limit,
                    "in view and use the frame timing rather than trying to cut at sentence boundaries.\n")
     else:
         narrow += "There are no frames for this window. Only transcript evidence can establish a match.\n"
-    rules = _rules(min_len, max_len, _fmt(lines)).replace(
+    rules = _rules(min_len, max_len, _fmt(lines), f"{title} {games.name_of(game) or ''}").replace(
         "Skip weak moments. Fewer strong clips beat many weak ones. Return [] if nothing is worth clipping.",
         "Keep matching moments even if they are ordinary. Return [] if there is no match.")
     prompt = (HEAD.format(title=_safe(title) or "unknown", uploader=_safe(uploader) or "unknown", n=limit)
@@ -562,7 +572,7 @@ def find_live_clips(words, z, now, chat=None, title="", uploader="", min_len=15,
               + _game_rules(game)
               + LIVE_NOTE.format(now=now)
               + editorial.examples("speech")
-              + _rules(min_len, max_len, _fmt(lines)))
+              + _rules(min_len, max_len, _fmt(lines), f"{title} {games.name_of(game) or ''}"))
     out, _model, spent = ask_ai(prompt, purpose="Live check")
     clips = []
     for c in sorted(_items(out), key=lambda c: -_num(c.get("score"))):
@@ -590,7 +600,7 @@ def _one_prompt(intro, text, title, uploader, game=None):
             "Return exactly one item describing it, even if the moment is ordinary: never return an empty list. "
             "Set start and end to 0."
             + _game_rules(game)
-            + _rules(0, 0, _safe(text, 8000)))
+            + _rules(0, 0, _safe(text, 8000), f"{title} {games.name_of(game) or ''}"))
 
 
 def describe(text, title="", uploader="", game=None, timeout=None):
@@ -736,7 +746,7 @@ def judge_transcript(words, start, now, title="", uploader="", min_len=15, max_l
     prompt = (TRANSCRIPT_JUDGE.format(title=_safe(title) or "unknown", uploader=_safe(uploader) or "unknown", start=start, now=now,
                                       n=n, must=MUST_PICK if must else NOT_MUST)
               + _game_rules(game) + _focus(focus) + editorial.examples("speech")
-              + _rules(min_len, max_len, _fmt(lines)))
+              + _rules(min_len, max_len, _fmt(lines), f"{title} {games.name_of(game) or ''}"))
     out, _model, spent = ask_ai(prompt, purpose="Live: words judge", timeout=timeout)
     clips = []
     for c in sorted(_items(out), key=lambda c: -_num(c.get("score"))):

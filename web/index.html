@@ -753,6 +753,14 @@ dialog::backdrop{background:rgba(14,12,11,.42);animation:fadein .16s ease}
 .pop.menu button svg{width:16px;height:16px;color:var(--dim)}
 .pop.menu .who2{padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .pop.menu .who2 b{display:block;font-size:13px;color:var(--brand-ink)}.pop.menu .who2 span{font-size:12px;color:var(--faint);overflow-wrap:anywhere}
+.mdl-btn{display:inline-flex;align-items:center;gap:7px;height:34px;max-width:230px;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--text);font-size:13px;font-weight:600;cursor:pointer}
+.mdl-btn:hover{background:var(--muted)}.mdl-btn svg{width:14px;height:14px;flex:none;color:var(--dim)}.mdl-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mdl-btn i{width:7px;height:7px;border-radius:50%;background:#2F9E5B;flex:none}.mdl-btn.off i{background:#D97706}
+.pop.mdl{width:340px}.mdl-svc{padding:8px 10px 4px;display:flex;align-items:center;gap:8px}.mdl-svc b{flex:1;font-size:13px;color:var(--brand-ink)}
+.mdl-svc small{font-size:11px;color:var(--faint)}.mdl-svc button{border:0;background:transparent;color:var(--dim);font-size:12px;font-weight:600;cursor:pointer;padding:4px 6px;border-radius:6px}.mdl-svc button:hover{background:var(--muted);color:var(--brand-ink)}
+.mdl-opt{display:flex;align-items:center;gap:8px;width:100%;padding:7px 10px;border:0;border-radius:8px;background:transparent;color:var(--text);font-size:13px;text-align:left;cursor:pointer}.mdl-opt:hover{background:var(--muted)}.mdl-opt span{flex:1}.mdl-opt svg{width:15px;height:15px}.mdl-opt:disabled{opacity:.55;cursor:default}
+.mdl-note{padding:8px 16px 12px;font-size:11.5px;color:var(--faint);line-height:1.45;border-top:1px solid var(--line)}
+@media (max-width:560px){.mdl-btn{max-width:120px}}
 .pop.menu .danger{color:#C53030}.pop.menu .danger svg{color:#C53030}
 .me .who{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
 .me .who b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1728,6 +1736,43 @@ a.cw-r:hover{background:#EDE3DB}a.cw-r:hover>svg{color:var(--text)}
 .ce2-draft{position:sticky;bottom:0;display:flex;align-items:center;gap:5px;background:var(--brand-soft);border-radius:9px;padding:6px 6px 6px 10px;z-index:2}
 .ce2-draft[hidden]{display:none}.ce2-draft>span{flex:1;font-size:12px;font-weight:600;color:var(--brand-ink);min-width:0}
 .ce2-accs{display:flex;gap:6px;flex-wrap:wrap}
+.tn-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.tn-top input{flex:1 1 260px;min-width:0}.tn-l{list-style:none;margin:0;padding:0}.tn-l li{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.tn-l li:first-child{border-top:0}
+.tn-l a{flex:1;min-width:0;color:inherit;overflow-wrap:anywhere}.tn-l small{color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}.tn-c{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.tn-c button{border:1px solid var(--line-2);background:#fff;border-radius:99px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer;max-width:100%;overflow-wrap:anywhere}.tn-c button:hover{background:var(--muted)}
+.tn-m{display:inline-block;min-width:34px;text-align:center;border-radius:99px;padding:3px 8px;font-size:12px;font-weight:600;background:var(--muted);font-variant-numeric:tabular-nums}.tn-m.ok{background:#DDF3E4;color:#14532D}.tn-m.mid{background:#FFF0D9;color:#7A3E00}
+.tn-l li>.pill{flex:none;min-width:44px;justify-content:center;text-align:center}.tn-l li>div>button{text-align:left;color:inherit;border:0;background:none;padding:0;font:inherit;cursor:pointer;overflow-wrap:anywhere}.tn-l li>div>button:hover{text-decoration:underline}.tn-l li>div{flex:1;min-width:0}.tn-l li>div small{display:block;white-space:normal;margin-top:2px}.tn-l b{font-weight:600}
+.tn-g h4{margin:0 0 8px;font-size:13px;font-weight:600}
+.pn-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}.pn-bar select{width:auto;max-width:210px}.pn-bar .sub{margin-left:auto}
+.pn-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:12px;margin-bottom:16px}.pn-kpi>div{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.pn-kpi small{display:block;color:var(--dim);font-size:12px}.pn-kpi b{display:block;font-size:24px;font-weight:600;line-height:1.25}
+.pn-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}.pn-two>.card{min-width:0}
+.pn-ch{display:flex;align-items:flex-end;gap:2px;height:130px;border-bottom:1px solid var(--line-2)}.pn-ch>i{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;outline:0}
+.pn-ch>i::before{content:"";display:block;width:100%;max-width:24px;height:var(--h);background:#D2601A;border-radius:4px 4px 0 0}.pn-ch>i:hover::before,.pn-ch>i:focus-visible::before{background:var(--brand-deep)}
+.pn-ax{display:flex;justify-content:space-between;color:var(--dim);font-size:11px;margin-top:5px}
+.pn-h{display:grid;grid-template-columns:minmax(86px,130px) 1fr 48px;gap:10px;align-items:center;font-size:13px;padding:4px 0}.pn-h>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pn-h>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.pn-h>u{display:block;height:10px;text-decoration:none}.pn-h>u::before{content:"";display:block;height:100%;width:var(--w);min-width:2px;background:#D2601A;border-radius:0 4px 4px 0}
+.pn-tb{width:100%;border-collapse:collapse;font-size:13px}.pn-tb th{font-weight:500;color:var(--dim);font-size:12px;text-align:right;padding:6px 8px}.pn-tb td{padding:8px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}.pn-tb th:first-child,.pn-tb td:first-child{text-align:left;padding-left:0}.pn-sc{overflow-x:auto}
+.pn-v{border-top:1px solid var(--line)}.pn-v>summary{display:flex;align-items:center;gap:12px;padding:10px 0;cursor:pointer;list-style:none;flex-wrap:wrap}.pn-v>summary::-webkit-details-marker{display:none}
+.pn-v>summary>img,.pn-v>summary>em{width:34px;height:60px;border-radius:6px;object-fit:cover;background:var(--muted)}.pn-n{text-align:right;min-width:64px}.pn-n b{display:block;font-size:15px;font-variant-numeric:tabular-nums}.pn-n small{color:var(--dim);font-size:11px}
+.pn-d{padding:4px 0 18px}.pn-d h4{margin:16px 0 8px;font-size:13px;font-weight:600}.pn-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px 14px;font-size:13px}.pn-f small{display:block;color:var(--dim);font-size:12px}
+.pn-why{color:var(--bad);font-size:13px;margin:6px 0}.pn-tip{position:fixed;z-index:99;pointer-events:none;background:var(--frame);color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;transform:translate(-50%,calc(-100% - 8px));white-space:nowrap}
+.ct-camp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}.card-head+.ct-camp{border-top:0}
+.ct-camp label{display:flex;align-items:center;gap:10px;flex:1;min-width:220px;cursor:pointer}.ct-camp label img{width:36px;height:36px;border-radius:8px;object-fit:cover}
+.ct-camp label span,.ct-t{display:flex;flex-direction:column;min-width:0}.ct-camp small,.ct-t small,.ct-chips small{color:var(--dim);font-size:12px}.ct-e{color:var(--bad)!important}
+.ct-clips{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:10px;max-height:380px;overflow:auto;padding:4px 0}
+.ct-clip{display:flex;flex-direction:column;gap:5px;font-size:12px}.ct-clip img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px}.ct-clip.off img{opacity:.35}
+.ct-clip b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500}.ct-clip .btn{justify-content:center;margin-top:auto}
+.ct-pf{display:flex;align-items:center;gap:8px;margin-bottom:8px}.ct-accs+.ct-accs{margin-top:16px}.ct-chips{display:flex;flex-wrap:wrap;gap:6px}.ct-chips .sch-acc{padding-left:10px}
+.ct-set{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.ct-set label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dim)}.ct-set select,.ct-set input,.ct-row select,.ct-row input{width:auto;max-width:100%}
+.ct-rows{margin:16px 0}.ct-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--line)}.card-head+.ct-row{border-top:0}
+.ct-row>img{width:34px;height:60px;object-fit:cover;border-radius:6px}.ct-t{flex:1;min-width:190px}.ct-t b{overflow:hidden;text-overflow:ellipsis}
+.ct-must{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--dim);margin:10px 0}
+.ct-in{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.ce3-pick{display:flex;flex-direction:column;gap:6px}
+.accpick{border:1px solid var(--line-2);border-radius:10px}.accpick summary{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer;list-style:none;font-size:13px}
+.accpick summary::-webkit-details-marker{display:none}.accpick summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);opacity:.5;margin:-3px 2px 0 0}
+.accpick[open] summary::after{transform:rotate(-135deg);margin-top:3px}.accpick-n{margin-left:auto;font-size:12px;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.accpick-l{display:flex;flex-wrap:wrap;gap:6px;padding:2px 10px 10px;max-height:190px;overflow:auto}.accpick-l .sch-acc{padding-left:10px}.accpick-l small{opacity:.6}
+#cdpaid{align-self:flex-start;padding-left:10px}
 .sch-acc.done{opacity:.75;cursor:default;background:#EEF8F2;border-color:#CBE9D7}.sch-acc.done>svg{width:13px;height:13px;color:var(--good)}
 .ce2-when{width:100%}.ce2-when button{flex:1;justify-content:center}
 .ce2-note{margin:0;font-size:12px;color:var(--faint)}
@@ -2268,7 +2313,7 @@ textarea.cpg-in{height:auto;padding:8px 12px;resize:vertical}.cpg-in:focus{borde
   <div class="scrim" data-act="menu"></div>
   <main id="main">
     <header class="topbar"><button class="icon-btn menu" data-act="menu" id="menuBtn" aria-label="Open menu"></button>
-      <span id="tpic"></span><div class="titles"><h1 id="title"></h1><p id="subtitle"></p></div><nav class="utabs" id="utabs" role="tablist" aria-label="Streamer sections"></nav><div class="row" id="actions"></div></header>
+      <span id="tpic"></span><div class="titles"><h1 id="title"></h1><p id="subtitle"></p></div><nav class="utabs" id="utabs" role="tablist" aria-label="Streamer sections"></nav><div class="row" id="actions"></div><div id="mdlslot"></div></header>
     <div id="vbanner"></div>
     <div id="heroSlot"></div>
     <div class="content" id="view"></div>
@@ -2281,6 +2326,7 @@ textarea.cpg-in{height:auto;padding:8px 12px;resize:vertical}.cpg-in:focus{borde
 <div id="toasts" role="status" aria-live="polite" popover="manual"></div>
 <div class="pop" id="bellpop" role="dialog" aria-label="Notifications" hidden></div>
 <div class="pop menu" id="acctpop" role="menu" hidden></div>
+<div class="pop mdl" id="mdlpop" role="dialog" aria-label="AI model" hidden></div>
 
 <script src="/assets/gradient-ascii.js"></script>
 <script src="/assets/locale.js"></script>
@@ -2719,7 +2765,7 @@ function noticeTitle(n) {
   if (!ready) return tr(n.title);
   return ready[1] === "1" ? tr("1 clip ready") : msg`${ready[1]} clips ready`;
 }
-function closePops(except) { ["bellpop", "acctpop"].forEach(id => { const p = $("#" + id); if (p !== except && !p.hidden) { p.classList.remove("open"); setTimeout(() => { if (!p.classList.contains("open")) p.hidden = true; }, 180); } });
+function closePops(except) { ["bellpop", "acctpop", "mdlpop"].forEach(id => { const p = $("#" + id); if (p !== except && !p.hidden) { p.classList.remove("open"); setTimeout(() => { if (!p.classList.contains("open")) p.hidden = true; }, 180); } });
   $$('[data-act="acctmenu"]').forEach(b => b.setAttribute("aria-expanded", String(except?.id === "acctpop"))); }
 function openPop(p, anchor) {
   closePops(p); p.hidden = false;
@@ -2743,6 +2789,50 @@ async function openBell() {
     if (d.unread) setTimeout(markRead, 1500);
   } catch (e) { p.innerHTML = ui`<div class="pop-head"><h3>Notifications</h3></div><div class="pop-empty">${esc(e.message)}</div>`; }
 }
+// ---- the model in use, on every page: what answers now, the models of the signed-in accounts, and signing in to another
+const PT = UI_LANGUAGE === "pt-BR", L2 = (en, pt) => PT ? pt : en;
+const mdlName = (p, m) => { const s = S.mdl?.services.find(x => x.id === p); return s?.models.find(x => x[0] === m)?.[1] || (!m || m === "default" ? L2("Default model", "Modelo padrão") : m); };
+function drawModel() {
+  const k = S.status?.ai, slot = $("#mdlslot"); if (!slot) return;
+  if (!k || !S.status.user?.is_admin) return put(slot, "");
+  const s = S.mdl?.services.find(x => S.mdl.provider === x.id);
+  const name = k.ready ? (S.mdl ? mdlName(S.mdl.provider, k.model) : k.model === "default" ? L2("Default model", "Modelo padrão") : k.model) : L2("No AI", "Sem IA");
+  put(slot, `<button type="button" class="mdl-btn ${k.ready && s?.signed_in !== false && !k.problem ? "" : "off"}" data-act="mdlmenu" aria-haspopup="dialog" title="${esc(L2("AI model in use: ", "Modelo de IA em uso: ") + (k.provider || "") + " · " + name)}"><i></i><span>${esc(k.ready ? (k.provider || "").replace(/ CLI| \(.*/g, "") + " · " + name : name)}</span>${ic("caret")}</button>`);
+}
+function drawModelPop() {
+  const p = $("#mdlpop"), d = S.mdl; if (!d) return;
+  const busy = S.mdlBusy;
+  p.innerHTML = `<div class="pop-head"><h3>${L2("AI model", "Modelo de IA")}</h3><button data-act="mdlfresh" ${busy ? "disabled" : ""}>${L2("Refresh", "Atualizar")}</button></div><div class="pop-list">
+    ${d.uses_key ? `<div class="mdl-svc"><b>${esc(d.label)} · ${esc(d.model)}</b><button data-act="go" data-v="usage">${L2("Change", "Trocar")}</button></div>` : d.services.map(s => `<div class="mdl-svc"><b>${esc(s.label)}</b>
+      <small>${!s.installed ? L2("Not installed", "Não instalado") : s.signed_in ? L2("Signed in", "Conta conectada") : s.signed_in === false ? L2("Signed out", "Sem conta") : L2("Couldn't check", "Não deu para conferir")}</small>
+      ${s.installed && S.status.accounts === false ? `<button data-act="mdllogin" data-v="${esc(s.id)}">${s.signed_in ? L2("Switch account", "Trocar conta") : L2("Sign in", "Entrar")}</button>` : ""}</div>
+      ${s.signed_in ? [["default", L2("Default model", "Modelo padrão")], ...s.models].map(([m, l]) => { const on = d.provider === s.id && d.model === m;
+        return `<button class="mdl-opt" data-act="mdlset" data-v="${esc(s.id)}" data-m="${esc(m)}" aria-pressed="${on}" ${busy ? "disabled" : ""}><span>${esc(l)}</span>${busy === s.id + "/" + m ? '<span class="spin" style="flex:none;width:13px;height:13px;border-width:2px"></span>' : on ? ic("check") : ""}</button>`; }).join("") : ""}`).join("")}</div>
+    <div class="mdl-note">${L2("The change is valid for everything from now on, including videos being made. Counter-Strike keeps its own fixed team of models.", "A troca vale para tudo daqui em diante, até para vídeos em andamento. Counter-Strike continua com a equipe fixa de modelos.")}</div>`;
+}
+async function loadModel(fresh) { S.mdl = await api("/api/ai/session" + (fresh ? "?fresh=1" : "")); drawModel(); if (!$("#mdlpop").hidden) drawModelPop(); }
+async function openModel() {
+  const p = $("#mdlpop"), a = $("[data-act=mdlmenu]").getBoundingClientRect();
+  if (!p.hidden) return closePops();
+  if (S.mdl) drawModelPop(); else p.innerHTML = `<div class="pop-head"><h3>${L2("AI model", "Modelo de IA")}</h3></div><div class="pop-empty">${L2("Checking the accounts…", "Conferindo as contas…")}</div>`;
+  closePops(p); p.hidden = false;
+  p.style.left = Math.max(12, Math.min(innerWidth - 352, a.right - 340)) + "px"; p.style.bottom = "auto"; p.style.top = a.bottom + 8 + "px";
+  requestAnimationFrame(() => p.classList.add("open"));
+  try { await loadModel(); } catch (e) { p.innerHTML = `<div class="pop-empty">${esc(e.message)}</div>`; }
+}
+async function setModel(p, m) {
+  if (S.mdlBusy || (S.mdl.provider === p && S.mdl.model === m)) return;
+  S.mdlBusy = p + "/" + m; drawModelPop();
+  try { const r = await send("/api/ai/session", {provider: p, model: m}); toast(r.busy ? L2("Changed. The model is busy right now.", "Trocado. O modelo está ocupado agora.") : L2("Changed: ", "Trocado: ") + mdlName(p, m), "ok"); }
+  catch (e) { toast(L2("Kept the previous model. ", "Ficou o modelo anterior. ") + e.message, "bad"); }
+  finally { S.mdlBusy = ""; S.status = await api("/api/status"); drawShell(); await loadModel(); if (S.view === "usage") drawAiKey(); }
+}
+async function modelLogin(p) {
+  const s = S.mdl.services.find(x => x.id === p);
+  if (s.signed_in && !await ask(L2("Switch the account?", "Trocar de conta?"), L2(`This changes the ${s.label} account on the whole computer, not only here.`, `Isso troca a conta do ${s.label} no computador inteiro, não só aqui.`), L2("Continue", "Continuar"))) return;
+  await send("/api/ai/session/login", {provider: p});
+  toast(L2("Finish signing in on the window that opened, then press Refresh.", "Termine o login na janela que abriu e depois clique em Atualizar."), "ok");
+}
 async function markRead() { try { await send("/api/notifications/read"); S.status.unread = 0; drawShell(); } catch {} }
 function openAcct() {
   const p = $("#acctpop");
@@ -2754,7 +2844,7 @@ function openAcct() {
     ${on ? ui`<button class="danger" data-act="logout">${ic("signout")}Sign out</button>` : ""}`;
   openPop(p, $("[data-act=acctmenu]"));
 }
-document.addEventListener("click", e => { if (!e.target.closest(".pop, [data-act=bell], [data-act=acctmenu]")) closePops(); });
+document.addEventListener("click", e => { if (!e.target.closest(".pop, [data-act=bell], [data-act=acctmenu], [data-act=mdlmenu]")) closePops(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closePops(); });
 /* new notifications pop up as a small card with a soft chime */
 let lastNotice = Number(localStorage.getItem("lastNotice") || 0), chimeCtx = null;
@@ -2873,6 +2963,7 @@ function drawShell() {  const nav = (v, icon, label, extra = "") => `<button cla
       return w ? ui`<span class="working" title="${tip}"><i></i>${w} working</span>` : S.jobs.length ? `<span class="count">${S.jobs.length}</span>` : ""; })()) +
     nav("discover", navIc("radio", "discover"), tr("Streamers"), S.creators.length ? ui`<span class="count" title="Your streamers">${S.creators.length}</span>` : "") +
     nav("campaigns", navIc("money", "campaigns"), tr("Campaigns"), S.mc.list.length ? ui`<span class="count" title="Your campaigns">${S.mc.list.length}</span>` : "") +
+    (S.status.local_window ? nav("central", ic("bolt"), "Central") + nav("panel", ic("chart"), L2("Panel", "Painel")) + nav("trends", ic("bulb"), L2("Trending", "Em alta")) : "") +
     (postSoon() ? "" : nav("schedule", navIc("cal", "schedule"), tr("Schedule"), schDot())) +
     ui`<h4><span>Your streamers</span></h4>` +
     [...S.creators].sort((a, b) => (!!b.live_job - !!a.live_job) || (!!liveOn(b).length - !!liveOn(a).length)).map(c => nav("c:" + c.id, cav(c), c.name,
@@ -2890,11 +2981,14 @@ function drawShell() {  const nav = (v, icon, label, extra = "") => `<button cla
       <button class="icon-btn bell" data-act="bell" title="Notifications" aria-label="${esc(S.status.unread ? msg`Notifications, ${S.status.unread} unread` : tr("Notifications"))}" aria-haspopup="dialog">${ic("bell")}${S.status.unread ? `<span class="dotn">${S.status.unread > 9 ? "9+" : S.status.unread}</span>` : ""}</button></div>` : ""));
   const c = creator();
   const recording = S.creators.filter(x => x.live_job).length;
-  let title = {overview:tr("Home"), library:tr("All videos"), settings:tr("Settings"), styles:tr("Styles"), usage:"AI", discover:tr("Streamers"), campaigns:tr("Campaigns"), schedule:tr("Schedule"), updates:tr("What's new")}[S.view] || "", sub = "", act = "";
+  let title = {overview:tr("Home"), library:tr("All videos"), settings:tr("Settings"), styles:tr("Styles"), usage:"AI", discover:tr("Streamers"), campaigns:tr("Campaigns"), central:"Central", panel:L2("Panel", "Painel"), trends:L2("Trending", "Em alta"), schedule:tr("Schedule"), updates:tr("What's new")}[S.view] || "", sub = "", act = "";
   if (S.view === "usage") sub = tr("Your AI service and key, and what the AI has been used for.");
   if (S.view === "campaigns") sub = tr("Brands pay you per view.");
   if (S.view === "discover") sub = tr("Clipped live, 24/7.");
   if (S.view === "schedule") sub = tr("When your clips go out.");
+  if (S.view === "trends") sub = L2("What people search for and watch right now.", "O que estão pesquisando e assistindo agora.");
+  if (S.view === "panel") sub = L2("What went out and how it did.", "O que saiu e como foi.");
+  if (S.view === "central") sub = L2("Plan, approve once, and the links go by themselves.", "Monte o plano, aprove uma vez e os links vão sozinhos.");
   if (S.view === "overview") sub = `${greeting()}. ${S.creators.length} streamer${S.creators.length === 1 ? "" : "s"}${recording ? `, ${recording} recording now` : ""}.`;
   if (S.view === "library") sub = tr("Every video and recording.");
   if (S.view === "settings") sub = (S.status.accounts === false ? tr("Your AI key, apps and storage.") : tr("Profile, security, apps and AI."));
@@ -2924,6 +3018,7 @@ function drawShell() {  const nav = (v, icon, label, extra = "") => `<button cla
     act = (L.repo ? ui`<a class="btn" href="${esc(L.repo)}" target="_blank" rel="noopener" title="Star TurboCut on GitHub">${ic("github")}<span>Star<span class="long"> on GitHub</span></span></a>` : "")
         + (L.follow ? ui`<a class="btn primary" href="${esc(L.follow)}" target="_blank" rel="noopener" title="Follow the maker of TurboCut on Instagram">${ic("instagram")}Follow me</a>` : "");
   }
+  drawModel();
   act = `${appsBar()}${act}`;   // on every page, before the page's own buttons
   const me = S.status.user;
   const kk = S.status.ai;
@@ -3589,7 +3684,7 @@ document.addEventListener("change", async e => {
   catch (err) { toast(err.message, "bad"); } finally { b.disabled = false; $(".pv", p).textContent = tr("Add to a creator"); }
 });
 
-const ROUTES = {overview: "", library: "videos", settings: "settings", usage: "ai", styles: "styles", discover: "live", campaigns: "campaigns", schedule: "schedule", updates: "updates"};
+const ROUTES = {overview: "", library: "videos", settings: "settings", usage: "ai", styles: "styles", discover: "live", campaigns: "campaigns", central: "central", panel: "panel", trends: "trends", schedule: "schedule", updates: "updates"};
 function pathFor(v, tab) {
   if (v.startsWith("c:")) return `/app/creators/${encodeURIComponent(v.slice(2))}${tab && tab !== "clips" ? "/" + tab : ""}`;
   if (v === "settings") return "/app/settings" + (tab ? "/" + tab : "");
@@ -3645,6 +3740,9 @@ function go(v, tab, fromHistory) {
   else if (v === "discover") { view.innerHTML = discoverPage(); discoverWire(); loadDiscover(); }
   else if (v === "campaigns") { view.innerHTML = campaignsPage(); campaignsWire(); loadCampaigns(); loadMyCamps().then(drawCampView); }
   else if (v === "updates") view.innerHTML = updatesPage();
+  else if (v === "trends") { view.innerHTML = `<div id="trends"></div>`; loadTrends(); }
+  else if (v === "panel") { view.innerHTML = `<div id="panel"></div>`; loadPanel(); }
+  else if (v === "central") { view.innerHTML = `<div id="central"></div>`; loadCentral(); }
   else if (v === "schedule") { view.innerHTML = `<div id="sched"></div>`; schMarkSeen(); loadSchedule(); }
   else view.innerHTML = `<div id="stream"></div><div id="cbody"></div>`;   // the live player stays put across tabs: no restart, no rebuffer
   if ($("#add")) drawAdd(v === "overview" ? "hero" : "compact");
@@ -4141,10 +4239,30 @@ async function makeClipsRun() {
 
 /* ============================================================ clips + jobs */
 function scoreCls(s) { return s >= 80 ? "s-hi" : s >= 60 ? "s-mid" : ""; }
+function youtubeDelivery(p) {
+  if (p.platform !== "youtube") return null;
+  const pt = UI_LANGUAGE === "pt-BR";
+  if (p.status === "posting" && p.processing) {
+    return p.error
+      ? ["run", pt ? "Aguardando confirmação" : "Awaiting confirmation",
+         pt ? "Confira o vídeo no YouTube Studio antes de qualquer novo envio." : "Check YouTube Studio before uploading again."]
+      : ["run", tr("Processing on YouTube…"), pt ? "O envio foi recebido." : "Upload received."];
+  }
+  if (p.status !== "posted") return null;
+  if (p.youtube_state !== "processed") return ["warn", pt ? "Estado não confirmado" : "Status unconfirmed",
+    pt ? "Confira o estado atual no YouTube Studio." : "Check the current status in YouTube Studio."];
+  const visibility = p.youtube_visibility === "private" ? (pt ? "privado" : "private")
+    : p.youtube_visibility === "unlisted" ? (pt ? "não listado" : "unlisted")
+    : p.youtube_visibility === "public" ? (pt ? "público" : "public")
+    : (pt ? "visibilidade desconhecida" : "visibility unknown");
+  return ["ok", (pt ? "Processado · " : "Processed · ") + visibility,
+    pt ? "Última confirmação do YouTube." : "Last confirmation from YouTube."];
+}
 function postPills(c) {
   return Object.values(c.posts || {}).filter(p => p.status !== "cancelled").map(p => {
-    const cls = p.status === "posted" ? "ok" : p.status === "failed" ? "bad" : "warn";
-    const txt = `${esc(p.account_name)} · ${p.status === "scheduled" ? clock(p.due_at) : p.status}`;
+    const yt = youtubeDelivery(p);
+    const cls = yt ? (yt[0] === "ok" ? "ok" : "warn") : p.status === "posted" ? "ok" : p.status === "failed" ? "bad" : "warn";
+    const txt = `${esc(p.account_name)} · ${yt ? esc(yt[1]) : p.status === "scheduled" ? clock(p.due_at) : p.status}`;
     return p.url ? `<a class="pill ${cls}" href="${esc(p.url)}" target="_blank" rel="noopener">${txt}</a>` : `<span class="pill ${cls}" title="${esc(p.error || "")}">${txt}</span>`;
   }).join("");
 }
@@ -4154,11 +4272,13 @@ function clipWhere(c, full) {      // where a clip went; `full` (the clip window
   return `<div class="cw">${ps.map(p => {
     const due = p.status === "scheduled" && (p.due_at || 0) * 1000 <= Date.now() + 5000;     // "now", or its time has come: going out
     const retry = p.status === "scheduled" && p.error && !due;                              // it failed and tries again by itself
-    const [k, l] = p.status === "posted" ? ["ok", tr("Posted")] : p.status === "failed" ? ["bad", tr("Failed")] : p.status === "posting" && p.processing ? ["run", tr("Processing on YouTube…")] : p.status === "posting" || due ? ["run", tr("Posting…")]
-      : retry ? ["warn", `Failed · retry ${clock(p.due_at)}`] : ["wait", `${clock(p.due_at)}`];
+    const yt = youtubeDelivery(p);
+    const [k, l] = yt || (p.status === "posted" ? ["ok", tr("Posted")] : p.status === "failed" ? ["bad", tr("Failed")] : p.status === "posting" || due ? ["run", tr("Posting…")]
+      : retry ? ["warn", `Failed · retry ${clock(p.due_at)}`] : ["wait", `${clock(p.due_at)}`]);
     const inner = `${schPlat(p.platform)}<span class="cw-a">${esc(p.account_name)}</span><span class="cw-s ${k}">${k === "run" ? `<i class="cw-spin"></i>` : ""}${esc(l)}</span>${p.url ? ic("upright") : ""}`;
     const row = p.url ? ui`<a class="cw-r ${k}" href="${esc(p.url)}" target="_blank" rel="noopener" title="Open on ${esc(APPS_BAR[p.platform]?.[0] || "")}">${inner}</a>`
       : `<span class="cw-r ${k}" title="${esc(p.error || (APPS_BAR[p.platform]?.[0] || ""))}">${inner}</span>`;
+    if (yt) return full && (p.error || k === "warn") ? row + `<div class="cw-why warn"><span>${esc(yt[2])}</span></div>` : row;
     if (!full || !p.error || p.status === "posted") return row;
     const [h, t] = schWhy(p);
     return row + ui`<div class="cw-why ${k}"><b>${esc(h)}</b><span>${esc(t)}</span>
@@ -4169,7 +4289,11 @@ const clipDots = c => {
   const by = {}, rank = {posted: 3, posting: 2, scheduled: 2, failed: 1};
   Object.values(c.posts || {}).filter(p => p.status !== "cancelled").forEach(p => { if (!by[p.platform] || (rank[p.status] || 0) > (rank[by[p.platform].status] || 0)) by[p.platform] = p; });
   const ps = Object.values(by); if (!ps.length) return "";
-  return `<span class="cdots">${ps.map(p => `<span class="cpb ${p.status === "posted" ? "ok" : p.status === "failed" ? "bad" : "wait"}" title="${esc(`${APPS_BAR[p.platform]?.[0] || ""} · ${p.status}`)}">${schPlat(p.platform)}</span>`).join("")}</span>`; };
+  return `<span class="cdots">${ps.map(p => {
+    const yt = youtubeDelivery(p);
+    const cls = yt ? (yt[0] === "ok" ? "ok" : "wait") : p.status === "posted" ? "ok" : p.status === "failed" ? "bad" : "wait";
+    return `<span class="cpb ${cls}" title="${esc(`${APPS_BAR[p.platform]?.[0] || ""} · ${yt ? yt[1] : p.status}`)}">${schPlat(p.platform)}</span>`;
+  }).join("")}</span>`; };
 function clipHtml(j, c) {
   const m = `/media/${j.id}/`, a = `data-j="${j.id}" data-c="${esc(c.id)}"`;
   const body = c.status === "done" ? `<img src="${m}${esc(c.cover)}?v=${c.version}" alt="" loading="lazy"><span class="veil"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6Z" fill="currentColor"/></svg></span></span>`
@@ -4890,7 +5014,7 @@ function drawOverview() {
   const sum = k => o.creators.reduce((a, r) => a + r[k], 0);
   const d14 = k => (o.daily || []).reduce((a, d) => a + d[k], 0);
   const state = r => r.state === "recording" ? ui`<span class="pill live"><span class="dot"></span>Recording</span>` : r.state === "waiting" ? ui`<span class="pill warn">Waiting for live</span>` : ui`<span class="pill">Idle</span>`;
-  const pst = p => p.status === "posted" ? ui`<span class="pill ok">Posted</span>` : p.status === "failed" ? ui`<span class="pill bad">Failed</span>` : p.status === "posting" ? ui`<span class="pill warn">Posting now</span>` : `<span class="pill warn">${clock(p.due_at)}</span>`;
+  const pst = p => youtubeDelivery(p) ? schPill(p) : p.status === "posted" ? ui`<span class="pill ok">Posted</span>` : p.status === "failed" ? ui`<span class="pill bad">Failed</span>` : p.status === "posting" ? ui`<span class="pill warn">Posting now</span>` : `<span class="pill warn">${clock(p.due_at)}</span>`;
   const steps = nextSteps(o);
   put(box, ui`<div class="tiles">
       <div class="tile"><i>${ic("radio")}</i><b>${o.recording}</b><span>Recording now</span></div>
@@ -4940,8 +5064,8 @@ const schKey = t => { const d = new Date(t); return `${d.getFullYear()}-${String
 const schTime = t => new Date(t * 1000).toLocaleTimeString(UI_LANGUAGE, {hour: "2-digit", minute: "2-digit"});
 const schPlat = (k, big) => { const a = APPS_BAR[k]; return a ? `<span class="sch-plat${big ? " big" : ""}" style="background:${a[1]}" title="${esc(a[0])}">${a[2]}</span>` : ""; };
 const schShort = t => { const d = new Date(t * 1000), h = d.getHours(); return `${h % 12 || 12}${d.getMinutes() ? ":" + String(d.getMinutes()).padStart(2, "0") : ""}${h < 12 ? "a" : "p"}`; };
-const schStat = p => p.status === "posted" ? ["ok", tr("Posted")] : p.status === "failed" ? ["bad", tr("Failed")] : p.status === "cancelled" ? ["off", tr("Cancelled")]
-  : p.status === "posting" ? ["run", tr("Posting now")] : p.error ? ["warn", tr("Retrying")] : p.at * 1000 < Date.now() - 60000 ? ["run", tr("Starting")] : ["wait", tr("Waiting")];
+const schStat = p => youtubeDelivery(p) || (p.status === "posted" ? ["ok", tr("Posted")] : p.status === "failed" ? ["bad", tr("Failed")] : p.status === "cancelled" ? ["off", tr("Cancelled")]
+  : p.status === "posting" ? ["run", tr("Posting now")] : p.error ? ["warn", tr("Retrying")] : p.at * 1000 < Date.now() - 60000 ? ["run", tr("Starting")] : ["wait", tr("Waiting")]);
 const SCH_ST = {scheduled: [tr("Waiting"), "warn"], posting: [tr("Posting now"), "warn"], posted: [tr("Posted"), "ok"], failed: [tr("Failed"), "bad"], cancelled: [tr("Cancelled"), ""]};
 const schPill = p => { const [k, l] = schStat(p); return `<span class="pill ${{ok: "ok", bad: "bad", warn: "warn", run: "warn", wait: ""}[k] || ""}">${esc(l)}</span>`; };
 // The planner, in the spirit of Meta's: a Week view (seven columns, posts stacked by time, nothing to scroll inside)
@@ -5155,7 +5279,11 @@ function schOpen(id) {
   const away = mins < 1 ? "any moment now" : mins < 60 ? `in ${mins} min` : mins < 1440 ? `in ${Math.floor(mins / 60)} h ${mins % 60} min` : `in ${Math.round(mins / 1440)} days`;
   const B = (act, label, icon, primary) => `<button type="button" class="btn${primary ? " primary" : ""}" data-act="${act}" data-id="${esc(p.id)}">${icon ? ic(icon) : ""}${label}</button>`;
   let box;
-  if (p.status === "failed" || (p.status === "scheduled" && p.error)) {
+  const yt = youtubeDelivery(p);
+  if (yt) {
+    box = ui`<div class="sch-box ${yt[0]}"><b>YouTube</b><h3>${esc(yt[1])}</h3><p>${esc(yt[2])}</p>
+      ${p.url ? ui`<div class="sch-dacts"><a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">${UI_LANGUAGE === "pt-BR" ? "Abrir no YouTube" : "Open on YouTube"}</a></div>` : ""}</div>`;
+  } else if (p.status === "failed" || (p.status === "scheduled" && p.error)) {
     const [h, t, fix] = schWhy(p), retrying = p.status === "scheduled";
     const main = fix === "reconnect" ? ui`<button type="button" class="btn primary" data-act="schgo">${ic("plug")}Reconnect ${esc(pl)}</button>`
       : fix === "move" ? B("schmove", tr("Pick another time"), "clock", true) : fix === "clip" && p.clip_ok ? ui`<button type="button" class="btn primary" data-act="schclip" data-j="${esc(p.job)}" data-c="${esc(p.clip)}">${ic("play")}Open clip</button>`
@@ -6234,7 +6362,8 @@ async function drawSettings() {
           tr("Until TikTok reviews your app, clips are posted as private: only the account owner sees them.")]};
       const card = (pf, name, logo, bg, desc) => {
         const accs = mine(pf), st = setup?.[pf], open = S.setupOpen === pf, g = GUIDE[pf];
-        const act = (ok[pf] ? `<a class="btn sm primary" href="/oauth/${pf}/start">${ic("plus")}${accs.length ? tr("Add another") : tr("Connect")}</a>`
+        const win = S.status.local_window && admin && pf !== "instagram" ? `<button class="btn sm primary" data-act="winlogin" data-p="${pf}">${ic("plus")}${accs.length ? L2("Add account", "Adicionar conta") : L2("Sign in", "Entrar")}</button>` : "";
+        const act = win || (ok[pf] ? `<a class="btn sm primary" href="/oauth/${pf}/start">${ic("plus")}${accs.length ? tr("Add another") : tr("Connect")}</a>`
             : admin ? ui`<button class="btn sm primary" data-act="appsetup" data-p="${pf}">${ic("cog")}Set up</button>` : ui`<span class="pill">Not set up on this server</span>`)
           + (ok[pf] && admin ? `<button class="btn sm ghost" data-act="appsetup" data-p="${pf}" title="Change this server's ${name} app">${ic("cog")}</button>` : "");
         const panel = open && st ? ui`<div class="appsetup">
@@ -6306,10 +6435,12 @@ function drawClipDlg(full) {
         <div class="ce3-line"></div>
         <div id="dposts"></div>
         ${c.status !== "done" ? `<p class="ce2-note">${c.status === "error" ? tr("This clip couldn't be made, so it can't be posted.") : tr("It can be posted once it's made.")}</p>` : postSoon() ? soonBox() : accs.length ? (accs.every(gone) ? ui`<p class="ce2-note">It's going to every account you have.</p>` : ui`
-          <div class="ce2-accs">${accs.filter(a => !gone(a)).map(a => `<label class="sch-acc"><input type="checkbox" data-pacc value="${esc(a.id)}"${accs.filter(x => !gone(x)).length === 1 ? " checked" : ""}>${schPlat(a.platform)}<span>${esc(a.name)}</span></label>`).join("")}</div>
+          <div class="ce3-pick">${accPick(accs.filter(a => !gone(a)))}</div>
+          <p class="ce2-note">${L2("The title, caption and hashtags above go out the same on every account.", "O título, a legenda e as # acima saem iguais em todas as contas.")}</p>
+          <label class="sch-acc" id="cdpaid"><input type="checkbox" data-paid${j.campaign ? " checked" : ""}><span>${L2("Paid promotion (YouTube label)", "Promoção paga (aviso do YouTube)")}</span></label>
           <div class="seg ce2-when"><button type="button" data-act="cdwhen" data-k="now" aria-pressed="true">Now</button><button type="button" data-act="cdwhen" data-k="later" aria-pressed="false">Later</button></div>
           <div id="cdlater" hidden><div id="cdcal"></div><div id="schtp"></div></div>
-          <button class="btn primary ce-go" data-act="cdgo">${ic("send")}Post now</button>`)
+          <button class="btn primary ce-go" data-act="cdgo">${ic("send")}${L2("Publish", "Publicar")}</button>`)
         : ui`<div class="ce-empty">${ic("plug")}<span>Connect an account to post.</span><button class="btn sm" data-act="go" data-v="settings" data-t="apps">Connect</button></div>`}
         <div class="ce-foot">${c.status === "done" ? ui`<a class="btn sm ghost" href="${m}${esc(c.file)}?download=1">${ic("down")}Download</a>
           <a class="btn sm ghost" download href="/api/jobs/${encodeURIComponent(j.id)}/clips/${encodeURIComponent(c.id)}/original">${ic("down")}Download original excerpt</a>` : ""}<span class="grow"></span>
@@ -6426,11 +6557,268 @@ function cdCal() {
     <div class="ce3-g">${["M", "T", "W", "T", "F", "S", "S"].map(x => `<span>${x}</span>`).join("")}${Array.from({length: n}, (_, i) => { const t = schAdd(g0, i), k = schKey(t), dt = new Date(t), off = t + SCH_DAY <= Date.now();
       return `<button type="button" class="${k === sel ? "on" : ""}${k === today ? " td" : ""}${dt.getMonth() !== mon ? " out" : ""}" data-act="cdday" data-t="${t}"${off ? " disabled" : ""}>${dt.getDate()}</button>`; }).join("")}</div></div>`;
 }
+/* ============================================================ Central: campaigns, one plan, one approval */
+const ctState = () => S.ct ||= {data: null, camps: [], accs: [], plan: null, gap: 20, each: 1, start: "", open: "", ...(() => { try { const x = JSON.parse(localStorage.getItem("central") || "{}"); return {camps: x.camps || [], accs: x.accs || []}; } catch { return {}; } })()};
+const ctKeep = () => { try { localStorage.setItem("central", JSON.stringify({camps: S.ct.camps, accs: S.ct.accs})); } catch {} };
+async function loadCentral() {
+  const s = ctState();
+  try { s.data = await api("/api/central"); } catch (e) { if (!s.data) put($("#central"), `<div class="card"><p class="err">${esc(e.message)}</p></div>`); return; }
+  s.camps = s.camps.filter(k => s.data.campaigns.some(c => c.key === k && c.ok)); s.accs = s.accs.filter(k => s.data.accounts.some(a => a.id === k));
+  if (S.view === "central") drawCentral();
+}
+const ctFree = k => S.ct.data.clips.filter(c => c.campaign === k && !c.taken).length;
+const ctLocal = t => { const d = new Date(t * 1000); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+const ctPl = {youtube: "YouTube", tiktok: "TikTok"};
+function ctPill(p) {
+  if (p.status === "failed") return ["bad", L2("Not posted", "Não postou"), p.error];
+  if (p.status === "scheduled") return ["", L2("Waiting", "Na fila"), p.error];
+  if (p.status === "posting") return ["warn", L2("Posting", "Postando"), ""];
+  return {wait: ["warn", L2("Posted, waiting to be public", "Postado, esperando ficar público")], sending: ["warn", L2("Sending the link", "Enviando o link")], sent: ["ok", L2("Link sent", "Link enviado")],
+    late: ["bad", L2("Link missed the 30 minutes", "Passou dos 30 minutos")], failed: ["bad", L2("Link not sent", "Link não enviado")], check: ["bad", L2("Check the link", "Confira o link")]}[p.link].concat(p.link_error);
+}
+function drawCentral() {
+  const s = ctState(), d = s.data; if (!d) return;
+  const camps = d.campaigns.map(c => {
+    const n = ctFree(c.key), on = s.camps.includes(c.key);
+    const cl = s.open === c.key ? `<div class="ct-clips">${d.clips.filter(x => x.campaign === c.key).map(x => { const id = x.job + "/" + x.clip; return `<div class="ct-clip${x.taken ? " off" : ""}">${x.cover ? `<img src="${esc(x.cover)}" alt="" loading="lazy">` : ""}<b title="${esc(x.title)}">${esc(x.title)}</b>${
+      x.taken === "posted" || x.taken === "queued" ? `<small>${x.taken === "posted" ? L2("Posted", "Postado") : L2("In the queue", "Na fila")}</small>` : `<button type="button" class="btn sm" data-act="ct-mark" data-id="${esc(id)}" data-u="${x.taken ? 0 : 1}">${x.taken ? L2("Free it", "Liberar") : L2("Already used", "Já usei")}</button>`}</div>`; }).join("")}</div>` : "";
+    return `<div class="ct-camp${on ? " on" : ""}"><label><input type="checkbox" data-ct="camps" value="${esc(c.key)}"${on ? " checked" : ""}${c.ok ? "" : " disabled"}>${c.thumb ? `<img src="${esc(c.thumb)}" alt="">` : ""}<span><b>${esc(c.name)}</b><small>$${c.rate}/1K · ${c.platforms.map(p => ctPl[p]).join(" + ") || L2("no network yet", "sem rede escolhida")}</small></span></label>
+      <button type="button" class="btn sm ghost" data-act="ct-open" data-k="${esc(c.key)}">${n} ${L2(n === 1 ? "free clip" : "free clips", n === 1 ? "corte livre" : "cortes livres")}</button>
+      ${c.no_ai ? `<span class="pill bad">${L2("AI not allowed", "Proíbe IA")}</span>` : `<button type="button" class="btn sm${c.ok ? "" : " primary"}" data-act="ct-rules" data-k="${esc(c.key)}">${c.ok ? L2("Rules", "Regras") : L2("Check the rules", "Conferir regras")}</button>`}${cl}</div>`;
+  }).join("");
+  const accs = ["youtube", "tiktok"].map(pf => { const l = d.accounts.filter(a => a.platform === pf); return l.length ? `<div class="ct-accs"><div class="ct-pf">${schPlat(pf)}<b>${ctPl[pf]}</b><button type="button" class="btn sm ghost" data-act="ct-all" data-p="${pf}">${L2("All", "Todas")}</button></div><div class="ct-chips">${l.map(a =>
+    `<label class="sch-acc"><input type="checkbox" data-ct="accs" value="${esc(a.id)}"${s.accs.includes(a.id) ? " checked" : ""}><span>${esc(a.name)} <small>${esc(a.detail)}</small></span></label>`).join("")}</div></div>` : ""; }).join("");
+  const opt = (l, v, f) => l.map(x => `<option value="${x}"${x == v ? " selected" : ""}>${f(x)}</option>`).join("");
+  const p = s.plan, fits = (r, a) => d.campaigns.find(c => c.key === r.campaign)?.platforms.includes(a.platform);
+  const plan = p ? (p.rows.length ? `<div class="ct-rows">${p.rows.map((r, i) => `<div class="ct-row">${r.cover ? `<img src="${esc(r.cover)}" alt="">` : ""}<span class="ct-t"><b>${esc(r.title)}</b><small>${esc(r.campaign_name)}</small></span>
+      <select data-ctr="account" data-i="${i}" aria-label="${L2("Account", "Conta")}">${d.accounts.filter(a => fits(r, a)).map(a => `<option value="${esc(a.id)}"${a.id === r.account ? " selected" : ""}>${ctPl[a.platform]}: ${esc(a.name)}</option>`).join("")}</select>
+      <input type="datetime-local" data-ctr="at" data-i="${i}" value="${ctLocal(r.at)}" aria-label="${L2("Time", "Horário")}"><button type="button" class="icon-btn" data-act="ct-drop" data-i="${i}" title="${L2("Take out", "Tirar")}" aria-label="${L2("Take out", "Tirar")}">${ic("x")}</button></div>`).join("")}</div>
+      ${p.empty.length ? `<p class="help">${L2("No clip left for: ", "Faltou corte para: ")}${esc(p.empty.join(", "))}</p>` : ""}
+      <button type="button" class="btn primary" data-act="ct-ok"${d.signed_in ? "" : " disabled"}>${ic("send")}${L2(`Approve ${p.rows.length} posts`, `Aprovar ${p.rows.length} ${p.rows.length === 1 ? "post" : "posts"}`)}</button>${d.signed_in ? "" : `<p class="help">${L2("Sign in to Content Rewards above to approve.", "Entre no Content Rewards ali em cima para poder aprovar.")}</p>`}`
+    : `<p class="help">${L2("No free clip fits these accounts.", "Nenhum corte livre serve para essas contas.")}</p>`) : "";
+  const log = [...d.posts].reverse().map(x => { const [k, t, e] = ctPill(x); return `<div class="ct-row"><span class="ct-t"><b>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : esc(x.title)}</b><small>${esc(x.campaign)} · ${ctPl[x.platform] || ""} ${esc(x.account_name)} · ${when(x.at)}</small>${e ? `<small class="ct-e">${esc(tr(e))}</small>` : ""}</span><span class="pill ${k}">${t}</span>${
+    x.status === "scheduled" ? `<button type="button" class="btn sm" data-act="ct-cancel" data-id="${esc(x.id)}">${L2("Cancel", "Cancelar")}</button>` : x.status === "posted" && ["failed", "check"].includes(x.link) ? `<button type="button" class="btn sm" data-act="ct-resend" data-id="${esc(x.id)}">${L2("Send again", "Enviar de novo")}</button>` : ""}</div>`; }).join("");
+  put($("#central"), `${d.signed_in ? "" : `<div class="card ct-in"><div><h2>${L2("Connect Content Rewards", "Conectar o Content Rewards")}</h2><p class="sub">${L2("Sign in once so the links can be sent by themselves.", "Entre uma vez para os links serem enviados sozinhos.")}</p></div><button type="button" class="btn primary" data-act="ct-in">${L2("Sign in", "Entrar")}</button></div>`}
+    ${d.paused ? `<div class="card"><p class="help">${L2("Posting is paused: nothing goes out until you resume it.", "As postagens estão pausadas: nada sai até você retomar.")}</p></div>` : ""}
+    <div class="card"><div class="card-head"><div><h2>1. ${L2("Campaigns", "Campanhas")}</h2><p class="sub">${L2("Each clip goes out once, on one account.", "Cada corte sai uma vez só, em uma conta só.")}</p></div></div>${camps || `<p class="help">${L2("Add campaigns on the Campaigns page.", "Adicione campanhas na página Campanhas.")}</p>`}</div>
+    <div class="card"><div class="card-head"><h2>2. ${L2("Accounts", "Contas")}</h2></div>${accs || `<p class="help">${L2("Connect accounts in Settings.", "Conecte as contas em Configurações.")}</p>`}</div>
+    <div class="card"><div class="card-head"><div><h2>3. ${L2("Plan", "Plano")}</h2><p class="sub">${L2("Nothing is posted before you approve.", "Nada é postado antes de você aprovar.")}</p></div></div>
+      <div class="ct-set"><label>${L2("Start", "Começar")}<input type="datetime-local" data-cts="start" value="${esc(s.start)}"></label><label>${L2("One post every", "Um post a cada")}<select data-cts="gap">${opt(d.gaps, s.gap, x => x < 60 ? x + " min" : x / 60 + " h")}</select></label><label>${L2("Clips per account", "Cortes por conta")}<select data-cts="each">${opt([1, 2, 3, 4, 5], s.each, x => x)}</select></label>
+      <button type="button" class="btn${p ? "" : " primary"}" data-act="ct-plan"${s.camps.length && s.accs.length ? "" : " disabled"}>${p ? L2("Make it again", "Montar de novo") : L2("Make the plan", "Montar plano")}</button></div>${plan}</div>
+    <div class="card"><div class="card-head"><h2>4. ${L2("Progress", "Andamento")}</h2></div>${log || `<p class="help">${L2("Approved posts show up here.", "Os posts aprovados aparecem aqui.")}</p>`}</div>`);
+}
+async function ctAct(a, d) {
+  const s = ctState();
+  if (a === "ct-open") { s.open = s.open === d.k ? "" : d.k; return drawCentral(); }
+  if (a === "ct-all") { const l = s.data.accounts.filter(x => x.platform === d.p).map(x => x.id), all = l.every(x => s.accs.includes(x)); s.accs = s.accs.filter(x => !l.includes(x)).concat(all ? [] : l); s.plan = null; ctKeep(); return drawCentral(); }
+  if (a === "ct-drop") { s.plan.rows.splice(+d.i, 1); return drawCentral(); }
+  if (a === "ct-mark") { await send("/api/central/mark", {clips: [d.id], used: d.u === "1"}); s.plan = null; return loadCentral(); }
+  if (a === "ct-rules") {
+    const c = s.data.campaigns.find(x => x.key === d.k);
+    const wait = askOpts(c.name, c.brief || L2("This campaign has no rules pasted here. Read them on its page.", "As regras desta campanha não estão aqui. Leia na página dela."), {ok: L2("Save", "Salvar"), checks: [
+      {k: "youtube", label: "YouTube", checked: c.platforms.includes("youtube")}, {k: "tiktok", label: "TikTok", checked: c.platforms.includes("tiktok")},
+      {k: "ok", label: L2("I joined and read the full rules", "Entrei nela e li as regras completas"), sub: L2("TurboCut only posts for campaigns you confirm.", "O TurboCut só posta para campanhas que você confirma."), checked: c.ok}]});
+    $("#formdlg .ao-opts").insertAdjacentHTML("beforebegin", `<label class="ct-must">${L2("Text every caption must start with (such as an @name)", "Texto obrigatório no começo da legenda (como uma @)")}<input id="ctmust" maxlength="100" value="${esc(c.must)}" placeholder="@"></label>`);
+    const must = $("#ctmust"), r = await wait;
+    if (!r) return;
+    await send("/api/central/campaign", {key: c.key, ok: r.checks.ok, platforms: ["youtube", "tiktok"].filter(p => r.checks[p]), must: must.value});
+    if (r.checks.ok && !s.camps.includes(c.key)) s.camps.push(c.key);
+    s.plan = null; ctKeep(); return loadCentral();
+  }
+  if (a === "ct-in") {
+    await send("/api/central/signin", {});
+    if (!await ask(L2("Sign in to Content Rewards", "Entrar no Content Rewards"), L2("Sign in in the window that opened. Then press the button below.", "Entre na janela que abriu. Depois clique no botão abaixo."), L2("I've signed in", "Já entrei"))) return;
+    toast(L2("Checking…", "Conferindo…")); await send("/api/central/signin", {done: true}); toast(L2("Connected", "Conectado"), "ok"); return loadCentral();
+  }
+  if (a === "ct-plan") {
+    s.plan = await send("/api/central/plan", {campaigns: s.camps, accounts: s.accs, start: s.start ? new Date(s.start) / 1000 : null, gap: +s.gap, each: +s.each});
+    return drawCentral();
+  }
+  if (a === "ct-ok") {
+    const rows = s.plan.rows, names = [...new Set(rows.map(r => r.campaign_name))].join(", ");
+    if (!await ask(L2(`Approve ${rows.length} posts?`, rows.length === 1 ? "Aprovar 1 post?" : `Aprovar ${rows.length} posts?`), L2(`TurboCut will publish them at these times and send each link, ticking "I read the requirements" in your name. Campaigns: ${names}.`, `O TurboCut vai publicar nesses horários e enviar cada link, marcando "Li os requisitos" em seu nome. Campanhas: ${names}.`), L2("Approve", "Aprovar"))) return;
+    const r = await send("/api/central/approve", {rows: rows.map(({job, clip, account, at}) => ({job, clip, account, at}))});
+    s.plan = null; toast(L2(`${r.queued} posts in the queue`, `${r.queued} ${r.queued === 1 ? "post na fila" : "posts na fila"}`), "ok"); return loadCentral();
+  }
+  if (a === "ct-cancel") { await api(`/api/posts/${d.id}/cancel`, {method: "POST"}); return loadCentral(); }
+  if (a === "ct-resend") { if (!await ask(L2("Send this link again?", "Enviar este link de novo?"), L2("First check on Content Rewards that it isn't there already.", "Antes, veja no Content Rewards se ele já não está lá."), L2("Send", "Enviar"))) return; await send("/api/central/resend", {id: d.id}); return loadCentral(); }
+}
+document.addEventListener("change", e => {
+  const x = e.target.dataset || {}, s = S.ct; if (!s) return;
+  if (x.ct) { s[x.ct] = e.target.checked ? [...s[x.ct], e.target.value] : s[x.ct].filter(v => v !== e.target.value); s.plan = null; ctKeep(); drawCentral(); }
+  else if (x.cts) { s[x.cts] = e.target.value; if (s.plan) { s.plan = null; drawCentral(); } }
+  else if (x.ctr && s.plan) { const r = s.plan.rows[+x.i]; if (x.ctr === "at") { const t = new Date(e.target.value) / 1000; if (t) r.at = t; } else r.account = e.target.value; }
+});
+setInterval(() => { if (S.view === "central" && !document.hidden && !$("#formdlg").open && !/^(INPUT|SELECT)$/.test(document.activeElement?.tagName)) loadCentral(); }, 15000);
+/* ============================================================ Trending: what people search for and watch, per topic */
+async function loadTrends(again) {
+  let d; try { d = await api("/api/trends"); } catch (e) { put($("#trends"), `<div class="card"><p class="err">${esc(e.message)}</p></div>`); return; }
+  if (S.view !== "trends") return;
+  S.tn = d; if (!again || document.activeElement?.id !== "tntopics") drawTrends();
+  clearTimeout(S.tnT); if (d.status.running) S.tnT = setTimeout(() => S.view === "trends" && loadTrends(true), 3000);
+}
+function drawTrends() {
+  const d = S.tn, reg = S.tnReg && d.videos[S.tnReg] ? S.tnReg : d.regions.find(r => d.videos[r]) || "US", st = d.status;
+  const chips = l => `<div class="tn-c">${l.map(x => `<button type="button" data-act="tn-copy" data-t="${esc(x)}" title="${L2("Copy", "Copiar")}">${esc(x)}</button>`).join("")}</div>`;
+  const vids = (l, info) => `<ul class="tn-l">${l.map(v => `<li><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title)}</a><small>${info(v)}</small></li>`).join("")}</ul>`;
+  const mark = n => `<span class="tn-m ${n == null ? "" : n >= 50 ? "ok" : n >= 30 ? "mid" : ""}">${n == null ? "–" : n}</span>`, lvl = n => n >= 60 ? L2("high", "alta") : n >= 35 ? L2("medium", "média") : L2("low", "baixa");
+  const rated = l => `<ul class="tn-l">${l.map(x => `<li>${mark(x.score)}<div><button type="button" data-act="tn-copy" data-t="${esc(x.phrase)}" title="${L2("Copy", "Copiar")}">${esc(x.phrase)}</button><small>${x.score == null ? L2("hardly anyone made it this week", "quase ninguém fez esta semana") : L2(`demand ${lvl(x.demand)} · rivals ${lvl(x.competition)}`, `procura ${lvl(x.demand)} · concorrência ${lvl(x.competition)}`)}</small></div></li>`).join("")}</ul>`;
+  const shorts = l => `<ul class="tn-l">${l.map(v => `<li>${v.times ? `<span class="tn-m ${v.times >= 5 ? "ok" : v.times >= 2 ? "mid" : ""}" title="${L2("Compared with what this channel usually gets", "Comparado ao normal deste canal")}">${v.times > 99 ? "99+" : v.times.toLocaleString(UI_LANGUAGE, {maximumFractionDigits: v.times < 10 ? 1 : 0})}x</span>` : mark(null)}<div><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title)}</a><small>${pnN(v.views)} views · ${pnN(v.rate)}${L2("/hour", "/hora")} · ${age(v.hours)}${v.by ? ` · ${esc(v.by)}` : ""}${v.subs ? ` (${pnN(v.subs)} ${L2("subs", "inscritos")})` : ""}</small></div></li>`).join("")}</ul>`;
+  S.tnParts = {mark, rated, chips};
+  const age = h => h < 24 ? Math.round(h) + " h" : Math.round(h / 24) + L2(" d", " d");
+  put($("#trends"), `<div class="card"><div class="card-head"><div><h2>${L2("Your topics", "Seus temas")}</h2><p class="sub">${L2(`Up to ${d.max}, separated by commas. The AI also reads what is searched on them when it writes titles and hashtags.`, `Até ${d.max}, separados por vírgula. A IA também lê o que pesquisam sobre eles quando escreve os títulos e as #.`)}</p></div></div>
+      <div class="tn-top"><input id="tntopics" value="${esc(d.topics.join(", "))}" aria-label="${L2("Topics", "Temas")}" maxlength="500"><button type="button" class="btn primary sm" data-act="tn-save"${st.running ? " disabled" : ""}>${L2("Save and search", "Salvar e buscar")}</button><button type="button" class="btn sm" data-act="tn-now"${st.running ? " disabled" : ""}>${L2("Update now", "Atualizar agora")}</button></div>
+      <p class="help" style="margin-bottom:0">${st.running ? L2("Searching…", "Buscando…") : d.at ? L2("Updated ", "Atualizado ") + when(d.at) : L2("Nothing read yet. Press Update now.", "Nada lido ainda. Clique em Atualizar agora.")}</p>${st.error && !st.running ? `<p class="pn-why">${esc(tr(st.error))}</p>` : ""}</div>
+    <div class="card"><div class="card-head"><div><h2>${L2("Try a title", "Testar um título")}</h2><p class="sub">${L2("Or a short phrase, to see whether it is worth it.", "Ou uma frase curta, para ver se vale a pena.")}</p></div></div>
+      <div class="tn-top"><input id="tntry" maxlength="120" value="${esc(S.tnTry || "")}" aria-label="${L2("Title or phrase", "Título ou frase")}"><button type="button" class="btn sm" data-act="tn-try">${L2("Test", "Testar")}</button></div><div id="tnres">${S.tnRes || ""}</div></div>
+    ${d.topics.map(t => { const b = d.by[t], any = b.shorts?.length || b.youtube?.length || b.tiktok?.length; return any ? `<div class="card"><div class="card-head"><h2>${esc(t)}</h2></div><div class="pn-two tn-g">
+      <div>${b.scores?.length ? `<h4>${L2("Phrases worth using", "Frases que valem a pena")}</h4>${rated(b.scores.slice(0, 8))}` : ""}${b.tags?.length ? `<h4 style="margin-top:16px">${L2("Tags the strong ones share", "Tags que os fortes usam")}</h4>${chips(b.tags.map(x => x[0]))}` : ""}</div>
+      <div><h4>${L2("Shorts taking off this week", "Shorts subindo esta semana")}</h4>${b.shorts?.length ? shorts(b.shorts.slice(0, 6)) : `<p class="help">${L2("No Shorts found this week.", "Nenhum Short encontrado esta semana.")}</p>`}</div>
+      <div>${b.tiktok?.length ? `<h4>${L2("Searched on TikTok", "Pesquisam no TikTok")}</h4>${chips(b.tiktok)}` : ""}${b.youtube?.length ? `<h4>${L2("Searched on YouTube (US)", "Pesquisam no YouTube (EUA)")}</h4>${chips(b.youtube)}` : ""}</div>
+      </div></div>` : ""; }).join("")}
+    <p class="help">${L2("The number on a phrase is TurboCut's own estimate, 0 to 100, from this week's Shorts: YouTube does not publish how many people search. On a Short, 5x means five times what that channel usually gets.", "O número da frase é uma estimativa do TurboCut, de 0 a 100, feita com os Shorts da semana: o YouTube não divulga quantas pessoas pesquisam. Num Short, 5x quer dizer cinco vezes o normal daquele canal.")}</p>
+    ${d.videos[reg] ? `<div class="card"><div class="card-head"><div><h2>${L2("Popular on TikTok", "Em alta no TikTok")}</h2><p class="sub">${L2("All subjects, as TikTok Studio lists them.", "Todos os assuntos, na lista do TikTok Studio.")}</p></div><select data-tnreg style="width:auto" aria-label="${L2("Country", "País")}">${d.regions.filter(r => d.videos[r]).map(r => `<option value="${r}"${r === reg ? " selected" : ""}>${esc(pnC(r))}</option>`).join("")}</select></div>
+      ${d.tags[reg]?.length ? chips(d.tags[reg].map(x => "#" + x[0])) : ""}${vids(d.videos[reg].slice(0, 15), v => pnN(v.views) + " views")}</div>` : ""}`);
+}
+document.addEventListener("change", e => { if (e.target.dataset?.tnreg !== undefined) { S.tnReg = e.target.value; drawTrends(); } });
+const TN_CHECK = {searched: ["Has a phrase people search for", "Tem uma frase que as pessoas pesquisam"], front: ["The phrase comes early", "A frase vem logo no começo"], tag: ["Has a tag the strong ones share", "Tem uma tag que os fortes usam"], short: ["Up to 70 characters", "Até 70 letras"], caps: ["Not all in capitals", "Não está todo em maiúsculas"]};
+async function tnTry() {
+  S.tnTry = $("#tntry").value; put($("#tnres"), `<p class="help">${L2("Testing…", "Testando…")}</p>`);
+  let r; try { r = await send("/api/trends/check", {text: S.tnTry}); } catch (e) { S.tnRes = `<p class="err">${esc(e.message)}</p>`; return put($("#tnres"), S.tnRes); }
+  const {mark, rated, chips} = S.tnParts;
+  S.tnRes = `<div class="pn-two tn-g" style="margin-top:14px"><div>${r.phrase ? `<h4>${L2("As a phrase", "Como frase")}</h4>${rated([r.phrase])}` : ""}<h4${r.phrase ? ` style="margin-top:16px"` : ""}>${L2("As a title", "Como título")} ${mark(r.points)}</h4><ul class="tn-l">${r.checks.map(([ok, c]) => `<li><span class="pill ${ok ? "ok" : "warn"}">${ok ? L2("Yes", "Sim") : L2("No", "Não")}</span><div>${L2(...TN_CHECK[c])}</div></li>`).join("")}</ul></div>
+    <div>${r.topic ? "" : `<p class="help">${L2("It touches none of your topics, so there is nothing to compare it with.", "Não toca em nenhum dos seus temas, então não há com o que comparar.")}</p>`}${r.ideas.length ? `<h4>${L2("Phrases it could use, if they fit the video", "Frases que poderia usar, se combinarem com o vídeo")}</h4>${rated(r.ideas)}` : ""}${r.tags.length ? `<h4 style="margin-top:16px">Tags</h4>${chips(r.tags.map(x => x[0]))}` : ""}</div></div>`;
+  if (S.view === "trends") put($("#tnres"), S.tnRes);
+}
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "tntry") tnTry(); });
+async function tnAct(a, d) {
+  if (a === "tn-try") return tnTry();
+  if (a === "tn-copy") { await navigator.clipboard.writeText(d.t); return toast(L2("Copied.", "Copiado."), "ok"); }
+  const r = a === "tn-save" ? await send("/api/trends/topics", {topics: $("#tntopics").value.split(",")}) : await send("/api/trends/refresh", {});
+  if (!r.started) toast(L2("Already searching.", "Já está buscando."), "ok");
+  return loadTrends();
+}
+/* ============================================================ Panel: what went out, for which campaign, and how it did */
+const pnState = () => S.pn ||= {data: null, days: "30", camp: "*", pf: "", acc: "", mark: "", open: new Set()};
+async function loadPanel() {
+  const s = pnState();
+  try { s.data = await api("/api/panel"); } catch (e) { if (!s.data) put($("#panel"), `<div class="card"><p class="err">${esc(e.message)}</p></div>`); return; }
+  if (S.view === "panel") drawPanel();
+}
+const pnN = n => n == null ? "–" : n >= 10000 ? new Intl.NumberFormat(UI_LANGUAGE, {notation: "compact", maximumFractionDigits: 1}).format(n) : n.toLocaleString(UI_LANGUAGE);
+const pnP = x => x == null ? "–" : (x * 100).toLocaleString(UI_LANGUAGE, {maximumFractionDigits: x < .1 && x > 0 ? 1 : 0}) + "%";
+const pnC = c => { if (c === "Others") return L2("Others", "Outros"); try { return /^[A-Z]{2}$/.test(c) ? new Intl.DisplayNames([UI_LANGUAGE], {type: "region"}).of(c) : c; } catch { return c; } };
+const pnHr = t => new Date(t * 1000).toLocaleString(UI_LANGUAGE, {day: "numeric", month: "short", hour: "2-digit"});
+const pnDur = s => s == null ? "–" : s < 60 ? s.toLocaleString(UI_LANGUAGE, {maximumFractionDigits: 1}) + " s" : s < 3600 ? Math.round(s / 60) + " min" : (s / 3600).toLocaleString(UI_LANGUAGE, {maximumFractionDigits: 1}) + " h";
+const PN_SRC = {"For You": ["For You", "Para você"], Follow: ["Following", "Seguindo"], "Direct Message": ["Direct messages", "Mensagens"], "Personal Profile": ["Profile", "Perfil"], Sound: ["Sound", "Som"], Search: ["Search", "Pesquisa"], Others: ["Others", "Outros"], male: ["Men", "Homens"], female: ["Women", "Mulheres"], other: ["Other", "Outro"]};
+const pnT = k => PN_SRC[k] ? L2(...PN_SRC[k]) : k;
+const PN_MARK = {good: ["ok", "Good", "Bom"], mid: ["warn", "Fair", "Médio"], bad: ["bad", "Poor", "Ruim"], early: ["", "Too early", "Cedo demais"], none: ["", "Not out yet", "Ainda não saiu"]};
+function pnBars(rows, first, last) {           // rows: [label, value]
+  const max = Math.max(...rows.map(r => r[1]), 1);
+  return `<div class="pn-ch" role="img" aria-label="${esc(rows.filter(r => r[1]).map(r => r[0] + ": " + r[1]).join("; ").slice(0, 900))}">${rows.map(r => `<i tabindex="-1" data-tip="${esc(r[0])}: ${esc(pnN(r[1]))} views" style="--h:${r[1] ? Math.max(2, r[1] / max * 100) : 0}%"></i>`).join("")}</div><div class="pn-ax"><span>${esc(first)}</span><span>${L2("highest", "maior")}: ${pnN(max === 1 && !rows.some(r => r[1]) ? 0 : max)}</span><span>${esc(last)}</span></div>`;
+}
+const pnShare = (o, name = pnT, n = 8) => { const l = Object.entries(o || {}).filter(x => x[1] > 0).sort((a, b) => (a[0] === "Others") - (b[0] === "Others") || b[1] - a[1]).slice(0, n); const m = Math.max(...l.map(x => x[1]), .0001);
+  return l.map(([k, v]) => `<div class="pn-h"><span title="${esc(name(k))}">${esc(name(k))}</span><u style="--w:${v / m * 100}%"></u><span>${pnP(v)}</span></div>`).join(""); };
+function pnSum(vs, from) {
+  const h = {}; vs.forEach(v => v.hours.forEach(([t, n]) => { if (t >= from) h[t] = (h[t] || 0) + n; })); return h;
+}
+function pnCountries(vs) {        // each video counts by its views; only videos whose countries are known
+  const o = {}; let n = 0; vs.forEach(v => { if (v.countries) { n += v.views; Object.entries(v.countries).forEach(([k, x]) => o[k] = (o[k] || 0) + x * v.views); } });
+  return n ? [Object.fromEntries(Object.entries(o).map(([k, x]) => [k, x / n])), n] : [null, 0];
+}
+const PN_SENT = {pending: ["warn", "In review", "Em análise"], approved: ["ok", "Approved", "Aprovado"], rejected: ["bad", "Rejected", "Rejeitado"]};
+function pnVideo(v, d, s) {
+  const [k, en, pt] = {review: ["warn", "Held by TikTok", "Preso na revisão"], private: ["bad", "Not public", "Não está público"]}[v.state] || PN_MARK[v.mark], c = d.campaigns.find(x => x.key === v.campaign), snt = PN_SENT[v.sent];
+  const why = {limited: v.limited ? L2("TikTok limited it: ", "O TikTok limitou: ") + v.limited : "", country: L2(`Only ${pnP(v.target)} of the views come from the US, UK, Canada and Australia.`, `Só ${pnP(v.target)} das views vêm de EUA, Reino Unido, Canadá e Austrália.`),
+    watch: v.stayed != null ? L2(`Only ${pnP(v.stayed)} stayed; the rest swiped away.`, `Só ${pnP(v.stayed)} ficaram; o resto passou direto.`) : L2(`People watch ${pnDur(v.avg_watch)} of ${v.duration} s on average.`, `Em média assistem ${pnDur(v.avg_watch)} de ${v.duration} s.`)};
+  const f = [[L2("Likes", "Curtidas"), pnN(v.likes)], [L2("Comments", "Comentários"), pnN(v.comments)], [L2("Shares", "Compart."), pnN(v.shares)], [L2("Saves", "Salvos"), pnN(v.saves)], [L2("Average watched", "Tempo médio"), pnDur(v.avg_watch)], [L2("Watched to the end", "Viram até o fim"), pnP(v.finished)],
+    [L2("Stayed to watch", "Ficaram vendo"), pnP(v.stayed)], [L2("Total watched", "Tempo total"), pnDur(v.watch_seconds)], [L2("New followers", "Seguidores novos"), pnN(v.new_followers)], [L2("Best hour", "Melhor hora"), v.peak ? `${pnHr(v.peak[0])} (${pnN(v.peak[1])})` : "–"], [L2("Views to earn", "Views para pagar"), pnN(v.goal)], [L2("Length", "Duração"), v.duration ? v.duration + " s" : "–"]].filter(x => x[1] !== "–");
+  const h0 = Math.floor(v.posted_at / 3600) * 3600, hm = Object.fromEntries(v.hours), n = Math.min(48, Math.max(12, Math.ceil((d.now - h0) / 3600)));
+  const hrs = Array.from({length: n}, (_, i) => [pnHr(h0 + i * 3600), hm[h0 + i * 3600] || 0]);
+  const block = (t, x) => x ? `<div><h4>${t}</h4>${x}</div>` : "";
+  const ret = v.retention?.length > 2 ? `<div class="pn-ch" role="img" aria-label="${L2("Retention", "Retenção")}">${v.retention.map(r => `<i tabindex="-1" data-tip="${r[0]} s: ${pnP(r[1])}" style="--h:${r[1] * 100}%"></i>`).join("")}</div><div class="pn-ax"><span>0 s</span><span>${v.retention.at(-1)[0]} s</span></div>` : "";
+  return `<details class="pn-v" data-k="${esc(v.key)}"${s.open.has(v.key) ? " open" : ""}><summary>${v.cover ? `<img src="${esc(v.cover)}" alt="" loading="lazy">` : "<em></em>"}<span class="ct-t"><b>${esc((v.title || "").replace(/\s*[#@][\w.]+(?=(\s*[#@][\w.]+)*\s*$)/g, "").trim() || v.title)}</b><small>${c ? esc(c.name) : L2("No campaign", "Sem campanha")} · ${ctPl[v.platform]} ${esc(v.account_name || "")}</small><small>${when(v.posted_at)}</small></span>
+    <span class="pn-n"><b>${pnN(v.views)}</b><small>views</small></span>${snt ? `<span class="pill ${snt[0]}">${L2(snt[1], snt[2])}</span>` : ""}<span class="pill ${k}">${L2(en, pt)}</span></summary>
+    <div class="pn-d">${v.why.map(w => why[w] ? `<p class="pn-why">${esc(why[w])}</p>` : "").join("")}<div class="pn-f">${f.map(x => `<div><small>${x[0]}</small>${esc(x[1])}</div>`).join("")}</div>
+    ${v.hours.length ? `<h4>${L2("Views per hour since it went out", "Views por hora desde que saiu")}</h4>${pnBars(hrs, hrs[0][0], hrs.at(-1)[0])}` : ""}
+    <div class="pn-two">${block(L2("Countries", "Países"), pnShare(v.countries, pnC))}${block(L2("Still watching, second by second", "Quem continua vendo, segundo a segundo"), ret)}${block(L2("Where it was found", "De onde vieram"), pnShare(v.sources))}${block(L2("Age", "Idade"), pnShare(v.ages))}${block(L2("Gender", "Gênero"), pnShare(v.gender))}${block(L2("Device", "Aparelho"), pnShare(v.devices))}</div>
+    ${v.state === "public" && !v.countries ? `<p class="help">${L2("The country only shows up once the site has enough views to tell (about 100 on TikTok).", "O país só aparece quando o site tem views suficientes (umas 100 no TikTok).")}</p>` : ""}
+    <div class="row" style="margin-top:14px"><a class="btn sm" href="${esc(v.url)}" target="_blank" rel="noopener">${L2("Open the video", "Abrir o vídeo")}</a>${v.sure && v.sent ? "" : `<select data-pncamp="${esc(v.key)}" aria-label="${L2("Campaign", "Campanha")}"><option value="">${L2("No campaign", "Sem campanha")}</option>${d.campaigns.filter(x => !x.key.startsWith("cr:")).map(x => `<option value="${esc(x.key)}"${x.key === v.campaign ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>`}</div></div></details>`;
+}
+function drawPanel() {
+  const s = pnState(), d = s.data; if (!d) return;
+  const from = s.days ? d.now - s.days * 86400 : 0;
+  const base = d.videos.filter(v => (!from || v.posted_at >= from) && (s.camp === "*" ? v.campaign : s.camp === "" || v.campaign === s.camp) && (!s.pf || v.platform === s.pf) && (!s.acc || v.account === s.acc));
+  const out = base.filter(v => v.posted_at <= d.now), list = base.filter(v => !s.mark || v.mark === s.mark).sort((a, b) => (a.posted_at > d.now) - (b.posted_at > d.now) || b.posted_at - a.posted_at);
+  const views = out.reduce((n, v) => n + v.views, 0), day = Object.values(pnSum(out, d.now - 86400)).reduce((a, b) => a + b, 0), earn = out.reduce((n, v) => n + v.earn, 0), [cs, cn] = pnCountries(out);
+  const target = cs ? d.target.reduce((n, c) => n + (cs[c] || 0), 0) : null, lim = out.filter(v => v.limited), cnt = k => out.filter(v => v.mark === k).length;
+  const opt = (v, t, cur) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(t)}</option>`;
+  const hs = pnSum(out, 0), nowH = Math.floor(d.now / 3600) * 3600, line = Array.from({length: 48}, (_, i) => { const t = nowH - (47 - i) * 3600; return [pnHr(t), hs[t] || 0]; });
+  const clock24 = Array(24).fill(0); Object.entries(hs).forEach(([t, n]) => clock24[new Date(t * 1000).getHours()] += n);
+  const best = clock24.indexOf(Math.max(...clock24));
+  const camps = d.campaigns.map(c => { const l = out.filter(v => v.campaign === c.key), [cc] = pnCountries(l); return {c, l, n: l.reduce((n, v) => n + v.views, 0), t: cc ? d.target.reduce((n, x) => n + (cc[x] || 0), 0) : null, e: l.reduce((n, v) => n + v.earn, 0)}; }).filter(x => x.l.length).sort((a, b) => b.n - a.n);
+  const st = d.status || {};
+  put($("#panel"), `<div class="pn-bar"><select data-pn="days" aria-label="${L2("Posted in", "Postados em")}">${[["1", L2("Last 24 hours", "Últimas 24 horas")], ["7", L2("Last 7 days", "Últimos 7 dias")], ["30", L2("Last 30 days", "Últimos 30 dias")], ["", L2("Everything", "Tudo")]].map(x => opt(x[0], x[1], s.days)).join("")}</select>
+      <select data-pn="camp" aria-label="${L2("Campaign", "Campanha")}">${opt("*", L2("All campaigns", "Todas as campanhas"), s.camp)}${d.campaigns.map(c => opt(c.key, c.name, s.camp)).join("")}${opt("", L2("Every video", "Todos os vídeos"), s.camp)}</select>
+      <select data-pn="pf" aria-label="${L2("Network", "Rede")}">${opt("", L2("YouTube and TikTok", "YouTube e TikTok"), s.pf)}${opt("youtube", "YouTube", s.pf)}${opt("tiktok", "TikTok", s.pf)}</select>
+      <select data-pn="acc" aria-label="${L2("Account", "Conta")}">${opt("", L2("All accounts", "Todas as contas"), s.acc)}${d.accounts.map(a => opt(a.id, `${a.name} (${ctPl[a.platform] || a.platform})`, s.acc)).join("")}</select>
+      <span class="sub">${st.running ? L2("Updating…", "Atualizando…") : st.at ? L2("Updated ", "Atualizado ") + when(st.at) : ""}</span><button type="button" class="btn sm" data-act="pn-now"${st.running ? " disabled" : ""}>${L2("Update now", "Atualizar agora")}</button></div>
+    ${st.error && !st.running ? `<p class="pn-why">${L2("Part of the update did not work: ", "Parte da atualização falhou: ")}${esc(tr(st.error))}</p>` : ""}
+    <div class="pn-kpi"><div><small>Views</small><b>${pnN(views)}</b></div><div><small>${L2("Views in the last 24 h", "Views nas últimas 24 h")}</small><b>${pnN(day)}</b></div><div><small>${L2("Videos out", "Vídeos no ar")}</small><b>${out.length}</b></div><div><small>${L2("Good · fair · poor", "Bons · médios · ruins")}</small><b>${cnt("good")} · ${cnt("mid")} · ${cnt("bad")}</b></div>
+      <div><small>${L2("From US, UK, CA, AU", "De EUA, RU, CA, AU")}</small><b>${pnP(target)}</b></div><div><small>${L2("Estimated earnings", "Ganho estimado")}</small><b>$${earn.toLocaleString(UI_LANGUAGE, {maximumFractionDigits: 2})}</b></div></div>
+    ${lim.length ? `<div class="card"><p class="pn-why" style="margin:0">${L2(`TikTok limited ${lim.length} of these videos: they are not recommended in For You.`, `O TikTok limitou ${lim.length} ${lim.length === 1 ? "destes vídeos: ele não é recomendado" : "destes vídeos: eles não são recomendados"} no Para Você.`)}</p></div>` : ""}
+    <div class="card"><div class="card-head"><div><h2>${L2("Views per hour", "Views por hora")}</h2><p class="sub">${L2("Last 48 hours", "Últimas 48 horas")}</p></div></div>${pnBars(line, line[0][0], line[47][0])}</div>
+    <div class="pn-two"><div class="card"><div class="card-head"><div><h2>${L2("Best time of day", "Melhor hora do dia")}</h2><p class="sub">${clock24[best] ? L2(`Most views come at ${best}:00.`, `A maioria das views chega às ${best}h.`) : L2("No readings yet.", "Ainda sem leituras.")}</p></div></div>${pnBars(clock24.map((n, h) => [h + "h", n]), "0h", "23h")}</div>
+      <div class="card"><div class="card-head"><div><h2>${L2("Countries", "Países")}</h2><p class="sub">${cn ? L2(`Known for ${pnN(cn)} views`, `Conhecido em ${pnN(cn)} views`) : L2("Not enough views yet.", "Ainda sem views suficientes.")}</p></div></div>${pnShare(cs, pnC)}</div></div>
+    <div class="card"><div class="card-head"><h2>${L2("Campaigns", "Campanhas")}</h2></div>${camps.length ? `<div class="pn-sc"><table class="pn-tb"><tr><th>${L2("Campaign", "Campanha")}</th><th>${L2("Videos", "Vídeos")}</th><th>Views</th><th>${L2("Average", "Média")}</th><th>EUA/RU/CA/AU</th><th>${L2("Estimate", "Estimado")}</th></tr>${camps.map(x => `<tr><td>${esc(x.c.name)}</td><td>${x.l.length}</td><td>${pnN(x.n)}</td><td>${pnN(Math.round(x.n / x.l.length))}</td><td>${pnP(x.t)}</td><td>${x.c.pool ? L2("Pool", "Prêmio") : "$" + x.e.toLocaleString(UI_LANGUAGE, {maximumFractionDigits: 2})}</td></tr>`).join("")}</table></div>` : `<p class="help">${L2("Nothing here yet.", "Nada aqui ainda.")}</p>`}</div>
+    <div class="card"><div class="card-head"><div><h2>${L2("Videos", "Vídeos")}</h2><p class="sub">${L2("Good: reached the views the campaign needs to pay. Fair: a fifth of it. Poor: less.", "Bom: chegou nas views que a campanha exige para pagar. Médio: um quinto disso. Ruim: menos.")}</p></div><select data-pn="mark" style="width:auto" aria-label="${L2("Result", "Resultado")}">${opt("", L2("All results", "Todos os resultados"), s.mark)}${Object.entries(PN_MARK).map(([k, x]) => opt(k, L2(x[1], x[2]), s.mark)).join("")}</select></div>${list.map(v => pnVideo(v, d, s)).join("") || `<p class="help">${L2("Nothing here yet.", "Nada aqui ainda.")}</p>`}</div>`);
+}
+document.addEventListener("change", async e => {
+  const x = e.target.dataset || {}; if (!S.pn) return;
+  if (x.pn) { S.pn[x.pn] = e.target.value; drawPanel(); }
+  else if (x.pncamp) { try { await send("/api/panel/campaign", {video: x.pncamp, campaign: e.target.value}); await loadPanel(); } catch (err) { toast(err.message, "bad"); } }
+});
+document.addEventListener("toggle", e => { const k = e.target.dataset?.k; if (k && S.pn && e.target.classList.contains("pn-v")) S.pn.open[e.target.open ? "add" : "delete"](k); }, true);
+document.addEventListener("pointerover", e => {
+  const t = e.target.closest?.("[data-tip]"); let b = $("#pntip"); if (!t) { b?.remove(); return; }
+  if (!b) { b = document.createElement("div"); b.id = "pntip"; b.className = "pn-tip"; document.body.append(b); }
+  const r = t.getBoundingClientRect(); b.textContent = t.dataset.tip; b.style.top = r.top + "px"; b.style.left = Math.min(innerWidth - b.offsetWidth / 2 - 8, Math.max(b.offsetWidth / 2 + 8, r.left + r.width / 2)) + "px";
+});
+setInterval(() => { if (S.view === "panel" && !document.hidden && document.activeElement?.tagName !== "SELECT") loadPanel(); }, 10000);
+// One list per platform: tick the channels and accounts this clip goes to. The last choice is remembered.
+function accPick(list) {
+  let last = []; try { last = JSON.parse(localStorage.getItem("postAccs") || "[]"); } catch {}
+  return ["youtube", "tiktok", "instagram"].map(pf => {
+    const l = list.filter(a => a.platform === pf); if (!l.length) return "";
+    const on = a => last.includes(a.id) || list.length === 1;
+    return `<details class="accpick" data-pf="${pf}"><summary>${schPlat(pf)}<b>${APPS_BAR[pf][0]}</b><span class="accpick-n">${accPickText(l.filter(on).map(a => a.name))}</span></summary>
+      <div class="accpick-l">${l.map(a => `<label class="sch-acc"><input type="checkbox" data-pacc data-name="${esc(a.name)}" value="${esc(a.id)}"${on(a) ? " checked" : ""}><span>${esc(a.name)}${a.detail ? ` <small>${esc(a.detail)}</small>` : ""}</span></label>`).join("")}</div></details>`;
+  }).join("");
+}
+const accPickText = names => names.length ? esc(names.length > 2 ? `${names.slice(0, 2).join(", ")} +${names.length - 2}` : names.join(", ")) : L2("Choose the account", "Escolher conta");
+document.addEventListener("change", e => {
+  if (!e.target.matches?.("#clipdlg [data-pacc]")) return;
+  const box = e.target.closest(".accpick");
+  if (box) $(".accpick-n", box).innerHTML = accPickText($$("[data-pacc]:checked", box).map(i => i.dataset.name));
+  try { localStorage.setItem("postAccs", JSON.stringify($$("#clipdlg [data-pacc]:checked").map(i => i.value))); } catch {}
+});
+// Signing in happens in a Chrome window of its own on this computer; when the person is done, TurboCut looks who is there.
+async function winLogin(pf) {
+  const name = APPS_BAR[pf][0], r = await send("/api/accounts/window", {platform: pf});
+  const go = await ask(L2(`Sign in to ${name}`, `Entrar no ${name}`), pf === "youtube"
+    ? L2("Sign in in the window that opened. Every channel of that Google account is added. Then press the button below.", "Entre na janela que abriu. Todos os canais dessa conta Google entram juntos. Depois clique no botão abaixo.")
+    : L2("Sign in to one TikTok account in the window that opened. Then press the button below.", "Entre em uma conta do TikTok na janela que abriu. Depois clique no botão abaixo."), L2("I've signed in", "Já entrei"));
+  if (!go) return;
+  toast(L2("Checking the account…", "Conferindo a conta…"));
+  const d = await send("/api/accounts/window", {platform: pf, profile: r.profile, done: true});
+  await tick(); drawSettings();
+  toast(L2("Connected: ", "Conectado: ") + d.accounts.map(a => a.name).join(", "), "ok");
+}
 function cdLabel() {        // the post button says what will happen
   const b = $("#clipdlg [data-act=cdgo]"); if (!b) return;
   const n = $$("#clipdlg [data-pacc]:checked").length, a = S.schAdd, dt = new Date(a.t); dt.setHours(a.h, a.m, 0, 0);
-  const who = n ? ` to ${n} account${n > 1 ? "s" : ""}` : "";
-  b.innerHTML = D.when === "now" ? `${ic("send")}Post now${who}` : `${ic("cal")}Schedule · ${esc(dt.toLocaleDateString(UI_LANGUAGE, {weekday: "short", day: "numeric"}))}, ${esc(schTimeLabel(a.h, a.m))}`;
+  const who = n ? L2(` to ${n} account${n > 1 ? "s" : ""}`, ` em ${n} conta${n > 1 ? "s" : ""}`) : "";
+  b.innerHTML = D.when === "now" ? `${ic("send")}${L2("Publish", "Publicar")}${who}` : `${ic("cal")}Schedule · ${esc(dt.toLocaleDateString(UI_LANGUAGE, {weekday: "short", day: "numeric"}))}, ${esc(schTimeLabel(a.h, a.m))}`;
 }
 function postText() {   // the post text as it is in the clip editor right now
   const v = k => $(`#clipdlg [data-tx="${k}"]`)?.value || "";
@@ -6955,6 +7343,10 @@ document.addEventListener("click", async e => {
       S.setupOpen = ""; S.status = await api("/api/status"); toast(tr("Saved. People can connect now."), "ok"); return drawSettings();
     }
     if (a === "bell") return openBell();
+    if (a === "mdlmenu") return openModel();
+    if (a === "mdlset") return await setModel(d.v, d.m);
+    if (a === "mdllogin") return await modelLogin(d.v);
+    if (a === "mdlfresh") { b.disabled = true; b.textContent = "…"; return await loadModel(true); }
     if (a === "feedback") return openFeedback("bug");
     if (a === "report") return openFeedback("bug", d.ctx);
     if (a === "acctmenu") return openAcct();
@@ -7039,6 +7431,10 @@ document.addEventListener("click", async e => {
       await send("/api/settings", {plans:p}, "PUT"); S.status = await api("/api/status"); toast(tr("Plans saved"), "ok"); return drawSettings();
     }
     if (a === "testalert") { await saveSettings(); await api("/api/alerts/test", {method:"POST"}); return toast(tr("Test message sent. Check your phone."), "ok"); }
+    if (a.startsWith("tn-")) return await tnAct(a, d);
+    if (a === "pn-now") { const r = await send("/api/panel/refresh", {}); toast(r.started ? L2("Updating. It takes a minute or two.", "Atualizando. Leva um ou dois minutos.") : L2("Already updating.", "Já está atualizando."), "ok"); return loadPanel(); }
+    if (a.startsWith("ct-")) return await ctAct(a, d);
+    if (a === "winlogin") return await winLogin(d.p);
     if (a === "accremove") {
       if (!await ask(tr("Disconnect this account?"), tr("Posts still waiting for it will fail."), tr("Disconnect"), true)) return;
       await api(`/api/accounts/${d.id}`, {method:"DELETE"}); await tick(); return drawSettings();
@@ -7088,12 +7484,17 @@ document.addEventListener("click", async e => {
     if (a === "cdgo") {
       const accs = $$("#clipdlg [data-pacc]:checked").map(i => i.value);
       if (!accs.length) return toast(tr("Pick where to post it."), "bad");
+      const paid = !!$("#clipdlg [data-paid]:checked"), jid = D.jid, cid = D.cid;
+      const text = Object.fromEntries($$("#clipdlg [data-tx]").map(i => [i.dataset.tx, i.value]));      // what is typed now, not what was saved a moment ago
       if (D.when === "now") {
-        if (!await ask(tr("Post now?"), msg`This clip goes to ${accs.length} account${accs.length > 1 ? "s" : ""} straight away.`, tr("Post now"))) return;
-        await send("/api/posts", {job: D.jid, clip: D.cid, accounts: accs, now: true}); toast(tr("Posting now. It shows as Posted once it's up."), "ok");
+        const to = $$("#clipdlg .accpick").map(x => [APPS_BAR[x.dataset.pf][0], $$("[data-pacc]:checked", x).map(i => i.dataset.name).join(", ")]).filter(x => x[1]).map(x => x.join(": ")).join(" · ");
+        if (!await ask(L2("Publish now?", "Publicar agora?"), to, L2("Publish", "Publicar"))) return;
+        await send(`/api/jobs/${jid}/clips/${cid}`, text, "PATCH");
+        await send("/api/posts", {job: jid, clip: cid, accounts: accs, now: true, paid}); toast(tr("Posting now. It shows as Posted once it's up."), "ok");
       } else {
         const x = S.schAdd, dt = new Date(x.t); dt.setHours(x.h, x.m, 0, 0);
-        const r = await send("/api/posts", {job: D.jid, clip: D.cid, accounts: accs, at: dt.getTime() / 1000, day: x.t / 1000});
+        await send(`/api/jobs/${jid}/clips/${cid}`, text, "PATCH");
+        const r = await send("/api/posts", {job: jid, clip: cid, accounts: accs, at: dt.getTime() / 1000, day: x.t / 1000, paid});
         S.status.waiting_posts = (S.status.waiting_posts || 0) + (r?.queued || 0); drawShell();
         toast(r?.paused ? msg`Scheduled for ${when(dt.getTime() / 1000)}, but posting is paused.` : msg`Scheduled for ${when(dt.getTime() / 1000)}`, r?.paused ? "" : "ok");
       }
