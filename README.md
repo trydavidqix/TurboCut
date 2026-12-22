@@ -1,4 +1,4 @@
-<p align="center"><img src="web/brand/logo.svg" alt="TurboCut" width="400"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="web/brand/logo-light.svg"><img src="web/brand/logo.svg" alt="TurboCut" width="400"></picture></p>
 
 <p align="center"><b>Turn long videos, live streams and gameplay recordings into captioned vertical clips, on your own computer.</b></p>
 

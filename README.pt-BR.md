@@ -1,4 +1,4 @@
-<p align="center"><img src="web/brand/logo.svg" alt="TurboCut" width="420"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="web/brand/logo-light.svg"><img src="web/brand/logo.svg" alt="TurboCut" width="420"></picture></p>
 
 <p align="center"><b>Cortes verticais automáticos das suas lives e gravações, com legenda e título prontos.</b></p>
 
