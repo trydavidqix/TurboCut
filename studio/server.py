@@ -569,7 +569,7 @@ def admin_page(request: Request, rest: str = ""):
 
 def _nothing_running() -> bool:
     """No recording, video, clip or upload in progress: a safe moment to restart for an update."""
-    if live.active():
+    if live.active() or posting.busy():
         return False
     for j in jobs.all_jobs():
         if j["status"] in ("queued", "running") or any(k.get("status") in ("queued", "rendering") for k in j.get("clips", [])):
@@ -600,7 +600,7 @@ def app_shortcut(request: Request):
 def app_quit(request: Request):
     _own_computer(request)
     if not _nothing_running():
-        raise HTTPException(409, "Something is still recording or being made. Stop it, or wait for it to finish.")
+        raise HTTPException(409, "Something is still recording, being made or being posted. Stop it, or wait for it to finish.")
     threading.Timer(1.0, os._exit, args=(0,)).start()
     return {"ok": True}
 
@@ -2388,10 +2388,6 @@ def ai_usage():
 
 # ---------------------------------------------------------------- the AI key and model, set from the dashboard
 # Only the owner (or an admin, when accounts are on) reaches these. The key is never sent back to the page.
-def _ai_error(e) -> str:
-    return safe.friendly(e, 300).replace(ai.key() or "\0", "<key>")
-
-
 @app.get("/api/ai")
 def ai_get(request: Request):
     _admin(request)

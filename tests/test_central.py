@@ -112,7 +112,38 @@ class Central(unittest.TestCase):
         self.fail = [window_accounts.NotSent("a"), window_accounts.NotSent("b")]
         for _ in range(3):
             central._round()
+            rows[0]["link"].pop("next", None)          # the wait between two tries
         self.assertEqual((rows[0]["link"]["state"], self.sent), ("sent", ["u0"]))
+
+    def test_link_keeps_trying_until_the_time_is_over_and_says_when_signed_out(self):
+        rows, _ = self._posted(1)
+        self.fail = [window_accounts.SignedOut("signed out")] * 5
+        for _ in range(5):
+            central._round()
+            central._round()                           # too soon: nothing is tried
+            rows[0]["link"].pop("next", None)
+        self.assertEqual((rows[0]["link"]["state"], rows[0]["link"]["tries"], central.state()["signed_in"]), ("wait", 5, False))
+        self.assertEqual(len(self.notes), 2)           # signed out, and the third try
+        central._round()
+        self.assertEqual(rows[0]["link"]["state"], "sent")
+
+    def test_clip_that_may_be_up_stays_out_until_it_is_freed(self):
+        self._sign_in()
+        rows = self._plan()
+        central.approve(rows)
+        posting._posts[0].update(status="failed", doubt=True)
+        k = f"{rows[0]['job']}/{rows[0]['clip']}"
+        self.assertEqual(central._taken(central._me(central._read()))[k], "check")
+        central.mark([k], False)
+        self.assertNotIn(k, central._taken(central._me(central._read())))
+
+    def test_plan_read_for_a_while_moves_as_a_whole(self):
+        self._sign_in()
+        rows = [{**r, "at": r["at"] - 420} for r in self._plan()]
+        central.approve(rows)
+        due = sorted(p["due_at"] for p in posting._posts)
+        self.assertGreaterEqual(due[0], time.time())
+        self.assertAlmostEqual(due[1] - due[0], rows[1]["at"] - rows[0]["at"], delta=1)
 
     def test_doubt_after_the_button_is_never_repeated(self):
         rows, _ = self._posted(1)

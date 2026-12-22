@@ -11,7 +11,7 @@ import re
 import threading
 import time
 
-from . import accounts, alerts, campaigns, config, creators, ctx, jobs, posting, window_accounts
+from . import accounts, alerts, campaigns, config, creators, ctx, disk, jobs, posting, window_accounts
 
 _FILE = config.DATA_DIR / "central.json"
 _lock = threading.RLock()
@@ -24,11 +24,8 @@ _NO_AI = re.compile(r"(no|not|without|ban(ned|s)?|prohibit\w*|forbid\w*|proibid\
 
 
 def _read() -> dict:
-    try:
-        d = json.loads(_FILE.read_text(encoding="utf-8"))
-        return d if isinstance(d, dict) else {}
-    except (OSError, ValueError):
-        return {}
+    d = disk.read(_FILE, {})          # a file that can't be read is an error, not "nothing used yet": that would free every clip
+    return d if isinstance(d, dict) else {}
 
 
 def _me(d: dict) -> dict:
@@ -39,9 +36,7 @@ def _me(d: dict) -> dict:
 
 
 def _write(d: dict):
-    tmp = _FILE.with_suffix(".tmp")
-    tmp.write_text(json.dumps(d, indent=1), encoding="utf-8")
-    tmp.replace(_FILE)
+    disk.write(_FILE, d, indent=1)
 
 
 # ------------------------------------------------------------------ what there is to post
@@ -51,6 +46,8 @@ def _taken(me: dict) -> dict:
     for p in posting._mine():
         if p["status"] in posting.OPEN + ("posted",):
             t[f"{p['job']}/{p['clip']}"] = "posted" if p["status"] == "posted" else "queued"
+        elif p.get("doubt"):           # it may be up already: a person looks, then frees it
+            t.setdefault(f"{p['job']}/{p['clip']}", "check")
     return t
 
 
@@ -135,6 +132,13 @@ def mark(keys: list, used: bool):
             else:
                 me["used"].pop(k, None)
         _write(d)
+    if not used:
+        with posting._lock:
+            unsure = [p for p in posting._mine() if p.get("doubt") and f"{p['job']}/{p['clip']}" in keys]
+            for p in unsure:
+                p.pop("doubt")
+            if unsure:
+                posting._save()
 
 
 # ------------------------------------------------------------------ the plan
@@ -185,6 +189,12 @@ def approve(rows: list) -> int:
     """Queue an approved plan, all of it or nothing. Every rule is checked again: the page may be out of date."""
     if not rows or len(rows) > MAX_ROWS:
         raise ValueError("There is nothing in this plan.")
+    try:                               # a plan that starts "now" and was read for a while: every post moves by the same minutes
+        behind = time.time() - min(float(r.get("at")) for r in rows)
+    except (TypeError, ValueError):
+        behind = 0
+    if 0 < behind < 1800:
+        rows = [{**r, "at": float(r["at"]) + behind + 30} for r in rows]
     with _lock, posting._lock:
         me = _me(_read())
         if not me.get("content"):
@@ -238,12 +248,14 @@ def _set(p, state, error="", tell=True):
 
 def _hand_in(p: dict):
     l = p["link"]
+    if time.time() < l.get("next", 0) and time.time() - p["posted_at"] < WINDOW:
+        return None
     try:
         out, since, why = _public(p)
     except Exception:  # noqa: BLE001 - no answer now: asked again on the next round
         out, since, why = False, p["posted_at"], ""
     if time.time() - since > WINDOW:
-        return _set(p, "late", "The 30 minutes to send the link have passed." if out or why != "status_reviewing"
+        return _set(p, "late", ("The 30 minutes to send the link have passed. " + l.get("error", "")).strip() if out or why != "status_reviewing"
                     else "TikTok kept the video under review for more than 30 minutes.")
     if not out:
         return None
@@ -254,10 +266,13 @@ def _hand_in(p: dict):
         creators.log(p["creator"], f"Link sent to {l['name']}: {p['title']}") if p.get("creator") else None
     except window_accounts.NotSent as e:          # the button was not pressed: safe to try again
         l["tries"] = l.get("tries", 0) + 1
-        if l["tries"] < 3 and not e.final:
-            _set(p, "wait", str(e), tell=False)
-        else:
+        if isinstance(e, window_accounts.SignedOut):
+            signed_out()
+        if e.final:
             _set(p, "failed", str(e))
+        else:                                    # until the 30 minutes are over; the third time the person hears of it
+            l["next"] = time.time() + min(300, 60 * l["tries"])
+            _set(p, "wait", str(e), tell=l["tries"] == 3)
     except Exception as e:  # noqa: BLE001
         _set(p, "check", f"{str(e)[:200]} Check My submissions on Content Rewards before sending it by hand.")
     return None
@@ -284,7 +299,7 @@ def resend(pid: str):
         p = next((p for p in posting._mine() if p["id"] == pid and p.get("link")), None)
         if not p or p["status"] != "posted" or p["link"]["state"] not in ("failed", "check"):
             raise ValueError("This link can't be sent again.")
-        p["link"].update(state="wait", tries=0, error="")
+        p["link"].update(state="wait", tries=0, next=0, error="")
         posting._save()
 
 
@@ -301,7 +316,19 @@ def sign_in(done: bool) -> dict:
     return {"signed_in": True}
 
 
+def signed_out():
+    """The site asked for the sign-in again: the page says so, instead of links failing in silence."""
+    with _lock:
+        d = _read()
+        if not _me(d).pop("content", None):
+            return
+        _write(d)
+    alerts.notify("Content Rewards signed out. Sign in again on the Central page, or links will not be sent.", kind="post")
+
+
 def start():
+    if posting._broken:
+        return
     with posting._lock:
         late = []
         for p in posting._posts:
@@ -311,7 +338,6 @@ def start():
                 p["link"].update(state="check", error="TurboCut closed while sending this link. Check My submissions on Content Rewards.")
             if p["status"] == "scheduled" and p["due_at"] < time.time() - 300:
                 late.append(p)
-        for i, p in enumerate(sorted(late, key=lambda p: p["due_at"])):     # the computer was off: they don't all go out at once
-            p["due_at"] = time.time() + 60 + i * 20 * 60
+        posting.spread(late)
         posting._save()
     threading.Thread(target=_loop, daemon=True).start()

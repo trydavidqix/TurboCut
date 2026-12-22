@@ -32,8 +32,16 @@ _turns_lock = threading.Lock()
 _signin: dict = {}             # profile -> the sign-in window open now
 
 
-class Uploaded(RuntimeError):
+class Uploaded(accounts.Uncertain):
     """The file may already be on the platform: trying again by itself could post it twice."""
+
+
+class Refused(Uploaded):
+    """Nothing was uploaded, and trying again would not help until the person does something."""
+
+
+class WindowBusy(RuntimeError):
+    """The person has this sign-in window open. Nothing was tried: later it works."""
 
 
 def _chrome() -> Path:
@@ -163,6 +171,9 @@ def _page(profile: str, url: str, hidden: bool = False):
     with _turns_lock:
         turn = _turns.setdefault(profile, threading.Lock())
     with turn:
+        signing = _signin.get(profile)
+        if signing and signing.poll() is None:
+            raise WindowBusy("The sign-in window is still open. Finish signing in or close it.")
         _close_left(profile)
         note.unlink(missing_ok=True)
         _open(profile, "--remote-debugging-port=0", "--disable-background-timer-throttling", "--disable-backgrounding-occluded-windows",
@@ -191,12 +202,20 @@ def _page(profile: str, url: str, hidden: bool = False):
 
 
 # ------------------------------------------------------------------ signing in
+def _idle(profile):
+    """A sign-in opened while TurboCut works in that window would be closed with it."""
+    turn = _turns.get(profile)
+    if turn and turn.locked():
+        raise ValueError("TurboCut is using this window right now. Try again in a few minutes.")
+
+
 def begin(platform: str) -> dict:
     """Open an ordinary Chrome window (Google refuses a controlled one) on the platform's own sign-in page."""
     if platform not in LOGIN:
         raise ValueError("Only YouTube and TikTok connect this way.")
     used = {a.get("profile") for a in accounts.window_accounts() if a["platform"] == platform}
     profile = MAIN if platform == "youtube" or MAIN not in used else f"{MAIN}-{secrets.token_hex(4)}"
+    _idle(profile)
     _signin[profile] = _open(profile, LOGIN[platform])
     return {"profile": profile}
 
@@ -269,9 +288,9 @@ def youtube_upload(acc, path: Path, title: str, description: str, privacy: str =
     with _page(acc["profile"], f"https://studio.youtube.com/channel/{acc['channel']}/videos/upload?d=ud") as page:
         page.wait("/accounts\\.google/.test(location.host)||!!document.querySelector('input[type=file]')", 40, "YouTube's upload page")
         if page.js("/accounts\\.google/.test(location.host)"):
-            raise Uploaded("This YouTube sign-in has ended. Connect it again in Settings, Connected apps.")
+            raise Refused("This YouTube sign-in has ended. Connect it again in Settings, Connected apps.")
         if page.js("window.ytcfg?.get?.('CHANNEL_ID')") != acc["channel"]:
-            raise Uploaded(f"The window opened another channel, not {acc['name']}. Nothing was posted.")
+            raise Refused(f"The window opened another channel, not {acc['name']}. Nothing was posted.")
         page.file("input[type=file]", path)
         page.wait(f"{_DLG}?.querySelectorAll('#textbox').length>1", 60, "YouTube's title box")
         time.sleep(3)
@@ -336,16 +355,16 @@ def _paid(page):
 # ------------------------------------------------------------------ TikTok
 def tiktok_upload(acc, path: Path, caption: str, privacy: str = "public", go: bool = True):
     if privacy != "public":
-        raise Uploaded("TikTok posts through the window are always public. Change the privacy or connect TikTok another way.")
+        raise Refused("TikTok posts through the window are always public. Change the privacy or connect TikTok another way.")
     caption = caption.strip()[:2200]
     box = "document.querySelector('[contenteditable=true]')"
     with _page(acc["profile"], "https://www.tiktok.com/tiktokstudio/upload?from=webapp") as page:
         page.wait("/\\/login/.test(location.pathname)||!!document.querySelector('input[type=file]')", 40, "TikTok's upload page")
         if page.js("/\\/login/.test(location.pathname)"):
-            raise Uploaded("This TikTok sign-in has ended. Connect it again in Settings, Connected apps.")
+            raise Refused("This TikTok sign-in has ended. Connect it again in Settings, Connected apps.")
         u = page.js(_TT_USER)
         if not isinstance(u, dict) or u["id"] != acc["handle"]:
-            raise Uploaded(f"The window has another TikTok account, not @{acc['handle']}. Nothing was posted.")
+            raise Refused(f"The window has another TikTok account, not @{acc['handle']}. Nothing was posted.")
         page.file("input[type=file]", path)
         page.wait("!!" + box, 60, "TikTok's caption box")
         button = "document.querySelector('[data-e2e=post_video_button]')"
@@ -355,14 +374,16 @@ def tiktok_upload(acc, path: Path, caption: str, privacy: str = "public", go: bo
         page.js("document.activeElement?.blur()")
         if not go:
             return "", ""
-        page.js(f"{button}.click()")
+        since = int(time.time()) - 300
         try:
+            page.js(f"{button}.click()")
             page.wait("""(()=>{if(/tiktokstudio\\/content/.test(location.pathname))return true;
               const b=[...document.querySelectorAll('[role=dialog] button,.TUXModal button')].find(b=>/^(publicar agora|post now|publicar|post)$/i.test(b.innerText.trim()));
               if(b)b.click();return false})()""", 120, "TikTok's confirmation")
             start = json.dumps(re.sub(r"\s+", "", caption)[:25])
-            vid = page.wait(f"""(()=>{{const a=[...document.querySelectorAll('a[href*="/video/"]')].find(a=>(a.innerText||'').replace(/\\s+/g,'').startsWith({start}));
-              return a?a.pathname.split('/').pop():''}})()""", 60, "The new post in TikTok's list")
+            # an older post can begin with the same words; the first half of TikTok's own number is when a video was made
+            vid = page.wait(f"""(()=>{{const id=a=>a.pathname.split('/').pop(),a=[...document.querySelectorAll('a[href*="/video/"]')].find(a=>/^\\d{{15,}}$/.test(id(a))&&
+              Number(BigInt(id(a))>>32n)>={since}&&(a.innerText||'').replace(/\\s+/g,'').startsWith({start}));return a?id(a):''}})()""", 60, "The new post in TikTok's list")
         except Exception as e:  # noqa: BLE001
             raise Uploaded(f"{e} It may have been posted: check TikTok before trying again.") from None
     return vid, f"https://www.tiktok.com/@{acc['handle']}/video/{vid}"
@@ -377,13 +398,21 @@ class NotSent(RuntimeError):
         self.final = final
 
 
+class SignedOut(NotSent):
+    """Content Rewards asks for the sign-in again."""
+
+
 _SITE = "https://contentrewards.com/c/"
 _SEND = "[...document.querySelectorAll('button')].find(b=>/^(enviar clipe|submit clip|submit a clip)$/i.test(b.innerText.trim())&&b.offsetParent&&!b.closest('[role=dialog]'))"
 _BOX = "[...document.querySelectorAll('[role=dialog]')].filter(e=>e.getBoundingClientRect().width&&e.querySelector('input[type=url]')).pop()"
 _OK = r"/clipe enviado|clip submitted|submission received/i"
+_ALREADY = r"/já foi enviad|already (been )?submitted/i"
+# recent posts are shown as buttons above the link box, and the site ticks one by itself
+_TICKED = f"[...({_BOX}).querySelectorAll('[aria-pressed=true],[role=radio][aria-checked=true],[role=option][aria-selected=true],button[aria-checked=true]')]"
 
 
 def content_begin():
+    _idle(CONTENT)
     _signin[CONTENT] = _open(CONTENT, _SITE + "submissions")
 
 
@@ -419,7 +448,24 @@ class _Pressed(RuntimeError):
     pass
 
 
+def _listed(page, url, seconds) -> bool:
+    """Is this very video in My submissions?"""
+    vid = json.dumps(re.findall(r"[\w-]{11,}", url)[-1])
+    page.go(_SITE + "submissions")
+    page.wait("/submissions/.test(location.pathname)&&!!document.querySelector('main a[href*=\"/video/\"],main a[href*=\"watch?v=\"],main a[href*=\"/shorts/\"]')", seconds, "My submissions")
+    time.sleep(2)
+    return bool(page.js(f"[...document.querySelectorAll('main a[href]')].some(a=>a.href.includes({vid}))"))
+
+
 def _submit(page, url, go):
+    campaign = page.js("location.href")
+    try:
+        if _listed(page, url, 20):
+            return "sent"          # by hand, or by a try whose answer never came
+    except RuntimeError:           # nothing handed in yet: the list is empty. Or nobody is signed in
+        if not _content_in(page):
+            raise SignedOut("Content Rewards signed out. Sign in again on the Central page.") from None
+    page.go(campaign)
     page.wait(f"!!({_SEND})", 40, "The button to send a clip")
     time.sleep(2)
     for _ in range(3):
@@ -430,29 +476,40 @@ def _submit(page, url, go):
     else:
         raise NotSent("The window to send a clip did not open. Is this campaign joined and still open?")
     # only this link goes: a recent post the site ticked by itself is not this approval's business
-    page.js(f"(()=>{{for(const e of ({_BOX}).querySelectorAll('[aria-pressed=true],[role=radio][aria-checked=true],[role=option][aria-selected=true]'))e.click()}})()")
+    untick = f"{_TICKED}.forEach(e=>e.click())"
+    page.js(untick)
+    time.sleep(1)
     page.js(f"({_BOX}).querySelector('input[type=url]').focus()")
     page.call("Input.insertText", text=url)
     time.sleep(7)
-    if page.js(f"({_BOX}).querySelector('input[type=url]').value") != url:
-        raise NotSent("The link did not go in correctly.")
+    page.js(untick)                # it may tick one again once the link is in
+    time.sleep(1)
     tick = f"({_BOX}).querySelector('input[type=checkbox]')"
     if not page.js(f"{tick}.checked"):
         page.js(f"{tick}.click()")
         time.sleep(1)
+    if page.js(f"({_BOX}).querySelector('input[type=url]').value") != url:
+        raise NotSent("The link did not go in correctly.")
+    if page.js(f"{_TICKED}.length"):
+        raise NotSent("Content Rewards kept another recent post selected, so nothing was sent.")
     last = f"[...({_BOX}).querySelectorAll('button')].filter(b=>/^(enviar clipe|submit clip|submit)$/i.test(b.innerText.trim())).pop()"
     if not page.js(f"{tick}.checked&&!!{last}&&!{last}.disabled&&{last}.getAttribute('aria-disabled')!=='true'"):
         raise NotSent("Content Rewards did not accept this link: " + (page.js(f"({_BOX}).innerText.slice(0,160)") or ""))
     if not go:
         return "ready"
-    page.js(f"{last}.click()")
+    # looked at again in the same breath as the click, so nothing can change in between
+    if not page.js(f"(()=>{{if({_TICKED}.length||({_BOX}).querySelector('input[type=url]').value!=={json.dumps(url)})return false;{last}.click();return true}})()"):
+        raise NotSent("The page changed just before sending, so nothing was sent.")
     try:
-        page.wait(f"{_OK}.test(document.body.innerText)", 60, "Content Rewards' confirmation")
-    except Exception as e:  # noqa: BLE001 - it can take the link without saying so: its own list settles it
-        try:
-            vid = json.dumps(re.findall(r"[\w-]{11,}", url)[-1])
-            page.go(_SITE + "submissions")
-            page.wait(f"[...document.querySelectorAll('a[href]')].some(a=>a.href.includes({vid}))", 25, "The link in My submissions")
-        except Exception:  # noqa: BLE001
-            raise _Pressed(str(e)) from None
-    return "sent"
+        page.wait(f"{_OK}.test(document.body.innerText)||{_ALREADY}.test(document.body.innerText)", 60, "Content Rewards' confirmation")
+        if page.js(f"{_OK}.test(document.body.innerText)"):
+            return "sent"
+        why = "Content Rewards says this post was already sent."
+    except Exception as e:  # noqa: BLE001 - it can take the link without saying so
+        why = str(e)
+    try:
+        if _listed(page, url, 25):     # its own list settles it
+            return "sent"
+    except Exception:  # noqa: BLE001
+        pass
+    raise _Pressed(why)

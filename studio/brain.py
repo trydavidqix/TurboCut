@@ -1,6 +1,5 @@
 """Picks clip-worthy moments. The AI reads the timestamped transcript plus loudness marks."""
 import difflib
-import json
 import math
 import re
 import time
@@ -563,26 +562,6 @@ def find_moments(words, loudness, duration, query, view, title, uploader, limit,
     return sorted(clips, key=lambda clip: clip["start"]), {"model": model, "tokens": tokens}
 
 
-def find_live_clips(words, z, now, chat=None, title="", uploader="", min_len=15, max_len=60, existing=(), game=None):
-    """One live check over the recent transcript. Returns (clips, tokens_used)."""
-    lines = make_lines(words, z, chat)
-    if len(lines) < 3:
-        return [], 0
-    prompt = (HEAD.format(title=_safe(title) or "unknown", uploader=_safe(uploader) or "unknown", n=2)
-              + _game_rules(game)
-              + LIVE_NOTE.format(now=now)
-              + editorial.examples("speech")
-              + _rules(min_len, max_len, _fmt(lines), f"{title} {games.name_of(game) or ''}"))
-    out, _model, spent = ask_ai(prompt, purpose="Live check")
-    clips = []
-    for c in sorted(_items(out), key=lambda c: -_num(c.get("score"))):
-        s, e = _snap(c, lines, words, min_len, max_len, now)
-        if e - s < min_len - 1 or _overlaps(s, e, list(existing) + clips):
-            continue
-        clips.append(_tidy(c, s, e, game))
-    return clips, spent
-
-
 def _items(out) -> list:
     """The clips in an answer: a list of them, or (from some services) one clip on its own."""
     return [c for c in (out if isinstance(out, list) else [out]) if isinstance(c, dict)]
@@ -890,12 +869,6 @@ def review_candidates(words, start, end, jpegs, title="", uploader="", min_len=1
     return (ranked if kills_only else ranked[:3]), spent
 
 
-def review_buffer(*args, **kwargs):
-    """Return the highest-ranked candidate for callers that ask for one moment."""
-    candidates, spent = review_candidates(*args, **kwargs)
-    return next(iter(candidates), None), spent
-
-
 def check_buffer_clip(words, clip, jpegs, title="", uploader="", min_score=80, game=None, focus=(), timeout=None,
                       *, kills_only=False):
     """A second, closer look at the picked moment alone. Returns ({approved, score, reason}, tokens)."""
@@ -1191,18 +1164,6 @@ def word_times(audio: tuple, lang: str = "") -> list:
         usage.record(sent, wrote, "Clip: timing the words")
         return found
     raise RuntimeError(f"The word-timing model did not answer: {ai.explain(last) or last}")
-
-
-HINGLISH = {"hai", "hain", "nahi", "nahin", "kya", "toh", "yaar", "aur", "mein", "main", "ke", "ki", "ko", "se", "ye", "yeh",
-            "woh", "vo", "kar", "karo", "raha", "rahi", "tha", "thi", "bhai", "abey", "abe", "kaun", "kaise", "kyun", "ab",
-            "bhi", "ho", "hoga", "gaya", "gayi", "de", "le", "ja", "jaa", "mat", "bas", "accha", "acha", "haan", "na", "ek"}
-
-
-def looks_hinglish(words: list) -> bool:
-    """Captions that should be English but came out as Hindi or Urdu in Roman letters."""
-    toks = [re.sub(r"[^a-z]", "", w["w"].lower()) for w in words]
-    toks = [t for t in toks if t]
-    return len(toks) >= 4 and sum(t in HINGLISH for t in toks) >= max(2, len(toks) * 0.15)
 
 
 class NoSpeech(RuntimeError):

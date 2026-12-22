@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import ai, brain, config, jobs, media, transcribe
+from . import ai, brain, jobs, media, transcribe
 
 PASTA = Path(__file__).with_name("equipe_cs")
 ESPERA = 150

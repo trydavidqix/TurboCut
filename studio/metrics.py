@@ -17,7 +17,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
-from . import accounts, campaigns, config, creators, ctx, posting, window_accounts
+from . import accounts, campaigns, config, creators, ctx, disk, posting, window_accounts
 
 _DIR = config.DATA_DIR / "metrics"
 _lock = threading.RLock()
@@ -36,9 +36,9 @@ def _file(uid):
 
 def _read(uid) -> dict:
     try:
-        d = json.loads(_file(uid).read_text(encoding="utf-8"))
+        d = disk.read(_file(uid), {"videos": {}})
         return d if isinstance(d, dict) and isinstance(d.get("videos"), dict) else {"videos": {}}
-    except (OSError, ValueError):
+    except ValueError:
         return {"videos": {}}
 
 
@@ -47,10 +47,7 @@ def _change(uid, fn):
     with _lock:
         d = _read(uid)
         fn(d)
-        _DIR.mkdir(parents=True, exist_ok=True)
-        tmp = _file(uid).with_suffix(".tmp")
-        tmp.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
-        tmp.replace(_file(uid))
+        disk.write(_file(uid), d, ensure_ascii=False)
 
 
 def _int(v) -> int:
@@ -260,14 +257,21 @@ def _yt_deep(page, vid) -> dict:
 def _handed_in() -> list:
     """What was handed in, with the site's verdict. Read from the person's own list, in their own signed-in window."""
     with window_accounts._page(window_accounts.CONTENT, window_accounts._SITE + "submissions") as page:
-        page.wait("/submissions/.test(location.pathname)&&document.querySelector('main')", 25, "Content Rewards")
+        try:
+            page.wait("/submissions/.test(location.pathname)&&!!document.querySelector('main')", 25, "Content Rewards")
+        except RuntimeError:
+            if window_accounts._content_in(page):
+                raise
+            raise window_accounts.SignedOut("Content Rewards signed out. Sign in again on the Central page.") from None
         time.sleep(2)
         rows = page.js("""(async()=>{const o=[];for(const s of ['pending','approved','rejected']){
-          const r=await fetch('/api/submission/submissions?limit=50&creatorView=true&retainer=false&status='+s,{credentials:'include'});if(!r.ok)return null;
+          const r=await fetch('/api/submission/submissions?limit=50&creatorView=true&retainer=false&status='+s,{credentials:'include'});if(!r.ok)return r.status;
           for(const d of (await r.json()).data||[])o.push({id:d.socialMediaPost?.postId,campaign:d.campaignId,name:d.campaignName,status:d.status||s,at:d.createdAt,
             url:(d.socialMediaPost?.postUrl||'').split('?')[0],title:d.socialMediaPost?.title,cover:d.socialMediaPost?.thumbnailUrl,posted:d.socialMediaPost?.postedAt,views:d.socialMediaPost?.views})}return o})()""")
-    if rows is None:
-        raise RuntimeError("Content Rewards did not answer. Sign in again on the Central page.")
+    if rows in (401, 403):
+        raise window_accounts.SignedOut("Content Rewards signed out. Sign in again on the Central page.")
+    if not isinstance(rows, list):
+        raise RuntimeError("Content Rewards did not answer. It is asked again later.")
     return rows
 
 
@@ -387,8 +391,14 @@ def _due_deep(v, now) -> bool:
     return now - v.get("deep_at", 0) > (3 * HOUR if age < 2 * 86400 else 12 * HOUR)
 
 
+def _paused(uid) -> bool:
+    with ctx.as_user(uid):
+        return bool(accounts.settings()["paused"])
+
+
 def _post_soon() -> bool:
-    return any(p["status"] == "posting" or p["status"] == "scheduled" and p["due_at"] < time.time() + 240 for p in posting._posts)
+    return posting.busy() or any(p["status"] == "scheduled" and p["due_at"] < time.time() + 240 and p.get("user")
+                                 and (p.get("now") or not _paused(p["user"])) for p in list(posting._posts))
 
 
 def studio_round(uid, most=10, force=False):
@@ -432,7 +442,11 @@ def content_round(uid):
     from . import central
     if not central._me(central._read()).get("content"):
         return
-    rows = {r["id"]: r for r in _handed_in() if r.get("id")}
+    try:
+        rows = {r["id"]: r for r in _handed_in() if r.get("id")}
+    except window_accounts.SignedOut:
+        central.signed_out()
+        raise
     keep_handed(uid, rows)
 
 
@@ -456,6 +470,32 @@ def keep_handed(uid, rows: dict):
     _change(uid, do)
 
 
+_learning = threading.Lock()
+_asked = [0.0]
+
+
+def learn_terms(uid):
+    """What each campaign pays and from how much, kept on the disk: the page never waits for their site."""
+    def one(cid):
+        try:
+            pay = campaigns.detail(cid).get("payouts", [])
+            return cid, {"min": max([p["min"] for p in pay] or [0]), "rate": max([p["rate"] for p in pay] or [0])}
+        except Exception:  # noqa: BLE001 - their site is down: what was known stays
+            return cid, None
+    if not _learning.acquire(blocking=False):
+        return
+    try:
+        with ctx.as_user(uid):
+            d = _read(uid)
+            ids = {e["id"] for e in creators.lib_all() if e["id"]} | {v["cr"]["campaign"] for v in d["videos"].values() if (v.get("cr") or {}).get("campaign")}
+        with ThreadPoolExecutor(4) as pool:
+            got = {k: v for k, v in pool.map(one, ids) if v}
+        if got and any((d.get("terms") or {}).get(k) != v for k, v in got.items()):
+            _change(uid, lambda x: x.setdefault("terms", {}).update(got))
+    finally:
+        _learning.release()
+
+
 def refresh(studio=True, force=False):
     """One full round for the signed-in user, in the background. False when one is already running."""
     uid = ctx.uid()
@@ -467,7 +507,7 @@ def refresh(studio=True, force=False):
         errors = []
         try:
             with ctx.as_user(uid):
-                for fn in (lambda: public_round(uid), lambda: errors.extend(studio_round(uid, force=force)) if studio else None,
+                for fn in (lambda: learn_terms(uid), lambda: public_round(uid), lambda: errors.extend(studio_round(uid, force=force)) if studio else None,
                            lambda: content_round(uid) if studio else None, lambda: _covers(uid)):
                     try:
                         fn()
@@ -535,18 +575,18 @@ def verdict(v: dict, goal: int, now=None) -> tuple:
 
 def state() -> dict:
     uid, now = ctx.uid(), time.time()
-    lib, d0 = {}, _read(uid)["videos"]
+    saved = _read(uid)
+    lib, d0, terms = {}, saved["videos"], saved.get("terms") or {}
     known = {e["id"] for e in creators.lib_all() if e["id"]}
     others = {v["cr"]["campaign"]: v["cr"].get("name") or "" for v in d0.values() if (v.get("cr") or {}).get("campaign") and v["cr"]["campaign"] not in known}
     for e in creators.lib_all() + [{"key": "cr:" + i, "id": i, "name": n, "rate": None, "thumb": ""} for i, n in others.items()]:
-        least, pool = 0, False
-        try:
-            d = campaigns.detail(e["id"]) if e["id"] else {}
-            least = max([p["min"] for p in d.get("payouts", [])] or [0])
-            if e["rate"] is None:
-                e["rate"] = max([p["rate"] for p in d.get("payouts", [])] or [0])
-        except Exception:  # noqa: BLE001 - their site is down: the usual number is used
-            pass
+        t = terms.get(e["id"]) or {}
+        if e["id"] and not t and now - _asked[0] > 60:       # a campaign not read yet: the usual number until it is
+            _asked[0] = now
+            threading.Thread(target=learn_terms, args=(uid,), daemon=True).start()
+        least = t.get("min", 0)
+        if e["rate"] is None:
+            e["rate"] = t.get("rate", 0)
         pool = not e["rate"]
         goal = round(least / e["rate"] * 1000) if least and e["rate"] else 5000 if pool else 3000
         lib[e["key"]] = {"key": e["key"], "name": e["name"], "rate": e["rate"], "min": least, "goal": goal, "pool": pool, "thumb": e["thumb"]}

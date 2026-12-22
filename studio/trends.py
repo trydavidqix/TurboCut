@@ -13,7 +13,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote
 
-from . import accounts, config, creators, ctx, metrics, research, window_accounts
+from . import accounts, config, creators, ctx, disk, metrics, research, window_accounts
 
 _DIR = config.DATA_DIR / "trends"
 _lock = threading.RLock()
@@ -33,19 +33,15 @@ def _file(uid):
 
 def _read(uid) -> dict:
     try:
-        d = json.loads(_file(uid).read_text(encoding="utf-8"))
+        d = disk.read(_file(uid), {})
         return d if isinstance(d, dict) else {}
-    except (OSError, ValueError):
+    except ValueError:
         return {}
 
 
 def _change(uid, **new):
     with _lock:
-        d = {**_read(uid), **new}
-        _DIR.mkdir(parents=True, exist_ok=True)
-        tmp = _file(uid).with_suffix(".tmp")
-        tmp.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
-        tmp.replace(_file(uid))
+        disk.write(_file(uid), {**_read(uid), **new}, ensure_ascii=False)
 
 
 def _clean(s, n=60) -> str:
@@ -108,29 +104,33 @@ def read_shorts(page: str) -> list:
     return sorted(out.values(), key=lambda v: -v["rate"])
 
 
-def _shorts(topic) -> list:
-    """This week's Shorts for a search, strongest first, each with its place in YouTube's own order."""
+def _shorts(topic):
+    """This week's Shorts for a search, strongest first, each with its place in YouTube's own order. None when YouTube did
+    not answer, which is not the same as an empty list."""
     import httpx
+    answered = False
     try:
         for q, sp in ((topic, "EgQIAxAJ"), (topic + " shorts", "EgQIAxAB"), (topic, "EgQIAxAJ")):      # Shorts of this week; now and then a page comes back empty
             r = httpx.get("https://www.youtube.com/results", params={"search_query": q, "sp": sp, "gl": "US", "hl": "en"}, headers={**metrics.UA, "Accept-Language": "en-US"}, timeout=20)
+            answered = answered or r.status_code == 200 and "ytInitialData" in r.text
             found = read_shorts(r.text)
             if found:
                 return found
             time.sleep(1)
     except (httpx.HTTPError, ValueError):
         pass
-    return []
+    return [] if answered else None
 
 
-def _rated(phrase, topic="") -> dict:
-    return research.score(phrase, sorted(_shorts(phrase), key=lambda v: v["place"]), topic)
+def _rated(phrase, topic=""):
+    found = _shorts(phrase)
+    return None if found is None else research.score(phrase, sorted(found, key=lambda v: v["place"]), topic)
 
 
 def _youtube(topic) -> dict:
     import httpx
     out = {}
-    found = [v for v in _shorts(topic) if v["views"] >= 1000][:8]
+    found = [v for v in _shorts(topic) or [] if v["views"] >= 1000][:8]
     if found:
         out["shorts"] = research.study(found)
         out["tags"] = research.tags(out["shorts"], topic)
@@ -174,27 +174,35 @@ def _tiktok(names: list) -> tuple:
 
 
 # ------------------------------------------------------------------ rounds
-def _round(uid):
+def _round(uid) -> str:
+    """Returns what went wrong, if anything. Numbers YouTube did not give this time stay as they were."""
     names, old = topics(uid), _read(uid)
     with ThreadPoolExecutor(3) as pool:
         yt = dict(zip(names, pool.map(_youtube, names)))
-    by, now, error = old.get("by") or {}, time.time(), ""
+    by, now = old.get("by") or {}, time.time()
     by = {t: {**(by.get(t) or {}), **{k: v for k, v in yt[t].items() if v}} for t in names}
-    _change(uid, by=by, at=now)
+    _change(uid, by=by)
     phrases = [(t, p) for t in names for p in dict.fromkeys([t] + (by[t].get("youtube") or [])[:6] + [x for x in by[t].get("tiktok") or [] if x.isascii()][:3])]
+    before, missed = {(t, s["phrase"]): s for t in names for s in by[t].get("scores") or []}, 0
     with ThreadPoolExecutor(4) as pool:
-        for (t, _), s in zip(phrases, list(pool.map(lambda x: _rated(x[1], x[0]), phrases))):
-            yt[t].setdefault("scores", []).append(s)
+        for (t, p), s in zip(phrases, list(pool.map(lambda x: _rated(x[1], x[0]), phrases))):
+            missed += s is None
+            s = s or before.get((t, p))
+            if s:
+                yt[t].setdefault("scores", []).append(s)
+    down = missed > len(phrases) / 2
+    error, at = ("YouTube did not answer. The last numbers were kept.", {}) if down else ("", {"at": now})
     for t in names:
         by[t]["scores"] = sorted(yt[t].get("scores", []), key=lambda s: -(s["score"] or 0))
-    _change(uid, by=by, at=now)
+    _change(uid, by=by, **at)
     if metrics._post_soon():
-        return
+        return error
     videos, said = _tiktok(names)
     for t, l in said.items():
         if l:
             by[t]["tiktok"] = l
-    _change(uid, by=by, at=now, **({"videos": videos} if videos else {}))
+    _change(uid, by=by, **at, **({"videos": videos} if videos else {}))
+    return error
 
 
 def refresh() -> bool:
@@ -207,7 +215,11 @@ def refresh() -> bool:
         error = ""
         try:
             with ctx.as_user(uid):
-                _round(uid)
+                for _ in range(3):
+                    asked = topics(uid)
+                    error = _round(uid)
+                    if topics(uid) == asked:       # changed while it was reading: the new topics are read too
+                        break
         except Exception as e:  # noqa: BLE001
             error = str(e)[:200]
         finally:

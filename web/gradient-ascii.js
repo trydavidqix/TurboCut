@@ -745,6 +745,7 @@ function GradientASCII(host, {
     const frame = now => {
       raf = 0;
       if (disposed || !visible || document.hidden) return;
+      if (last && now - last < 30) { raf = requestAnimationFrame(frame); return; }     // a slow background: 30 frames a second are plenty
       const s = settingsRef.current;
       const dt = last ? clamp((now - last) / 1000, 0.001, 0.05) : 1 / 60;
       last = now;

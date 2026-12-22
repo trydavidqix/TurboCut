@@ -17,7 +17,7 @@ from urllib.parse import urlencode
 
 import httpx
 
-from . import config, ctx
+from . import config, ctx, disk
 
 _lock = threading.RLock()
 _states: dict = {}   # one-time values for the connect redirects: state -> (user id, when, platform)
@@ -61,7 +61,7 @@ def _write(name, data):
             tmp.chmod(0o600)                 # these hold posting tokens: readable by the app only
         except OSError:
             pass
-        tmp.replace(d / name)
+        disk.place(tmp, d / name)
         if name == "settings.json":
             _settings_mem[ctx.uid()] = {**SETTING_DEFAULTS, **data}
     ctx.bump()
@@ -341,6 +341,21 @@ def _check(r, what):
     return r
 
 
+class Uncertain(RuntimeError):
+    """The post may already be up: sending it again by itself could put it there twice. Only a person decides."""
+
+
+def _last_step(send, what):
+    """The request after which the post exists. No answer, or the platform's own fault, leaves it unknown."""
+    try:
+        r = send()
+    except httpx.RequestError as e:
+        raise Uncertain(f"{what}: no answer came ({type(e).__name__}). It may be up already: check the account first.") from None
+    if r.status_code >= 500:
+        raise Uncertain(f"{what}: the platform had a fault ({r.status_code}). It may be up already: check the account first.")
+    return r
+
+
 # ------------------------------------------------------------------ YouTube
 def youtube_ready() -> bool:
     return can_connect("youtube")
@@ -390,8 +405,10 @@ def youtube_upload(acc, path: Path, title: str, description: str, tags: list, pr
                               headers={"Authorization": f"Bearer {token}", "X-Upload-Content-Type": "video/mp4",
                                        "X-Upload-Content-Length": str(size)}, timeout=60), "Starting the YouTube upload")
     with path.open("rb") as f:
-        done = _check(httpx.put(start.headers["Location"], content=f.read(),
-                                headers={"Authorization": f"Bearer {token}", "Content-Type": "video/mp4"}, timeout=900),
+        data = f.read()
+    done = _check(_last_step(lambda: httpx.put(start.headers["Location"], content=data,
+                                               headers={"Authorization": f"Bearer {token}", "Content-Type": "video/mp4"}, timeout=900),
+                             "Uploading to YouTube"),
                       "Uploading to YouTube").json()
     return done["id"], f"https://www.youtube.com/shorts/{done['id']}"
 
@@ -626,11 +643,6 @@ def _instagram_save(token: str) -> dict:
     return acc
 
 
-def instagram_add(token: str) -> dict:
-    """An account added with a token pasted from the Meta app dashboard (older way; Connect is the normal one)."""
-    return _instagram_save(token.strip())
-
-
 def _ig_host(acc) -> str:
     return FB if acc.get("api") == "facebook" else IG
 
@@ -685,8 +697,8 @@ def instagram_upload(acc, path: Path, caption: str, job_id: str = ""):
         time.sleep(6)
     else:
         raise RuntimeError("Instagram took too long to process the video.")
-    pub = _check(httpx.post(f"{IG}/{uid}/media_publish", data={"creation_id": box["id"]}, headers=auth, timeout=60),
-                 "Publishing on Instagram").json()
+    pub = _check(_last_step(lambda: httpx.post(f"{IG}/{uid}/media_publish", data={"creation_id": box["id"]}, headers=auth, timeout=60),
+                            "Publishing on Instagram"), "Publishing on Instagram").json()
     link = ""
     try:
         link = httpx.get(f"{IG}/{pub['id']}", params={"fields": "permalink"}, headers=auth, timeout=30).json().get("permalink", "")
@@ -803,19 +815,23 @@ def tiktok_upload(acc, path: Path, caption: str, privacy: str = "public"):
             first = n * chunk
             last = size - 1 if n == count - 1 else first + chunk - 1
             part = f.read(last - first + 1)
-            r = httpx.put(box["upload_url"], content=part, timeout=900, headers={
-                "Content-Type": "video/mp4", "Content-Length": str(len(part)), "Content-Range": f"bytes {first}-{last}/{size}"})
+            put = lambda: httpx.put(box["upload_url"], content=part, timeout=900, headers={  # noqa: B023, E731
+                "Content-Type": "video/mp4", "Content-Length": str(len(part)), "Content-Range": f"bytes {first}-{last}/{size}"})  # noqa: B023
+            r = _last_step(put, "Uploading to TikTok") if n == count - 1 else put()
             if r.status_code not in (200, 201, 206):
                 raise RuntimeError(f"Uploading to TikTok failed ({r.status_code}): {r.text[:200]}")
     for _ in range(120):
-        st = _tt_post(acc, "/post/publish/status/fetch/", {"publish_id": box["publish_id"]}, "Checking the TikTok post")
+        try:
+            st = _tt_post(acc, "/post/publish/status/fetch/", {"publish_id": box["publish_id"]}, "Checking the TikTok post")
+        except (httpx.HTTPError, RuntimeError, ValueError):       # the video is there: a missed answer is asked again, never sent again
+            st = {}
         if st.get("status") == "PUBLISH_COMPLETE":
             break
         if st.get("status") == "FAILED":
             raise RuntimeError(f"TikTok did not publish the video: {st.get('fail_reason') or 'no reason given'}")
         time.sleep(5)
     else:
-        raise RuntimeError("TikTok took too long to publish the video.")
+        raise Uncertain("TikTok took too long to publish the video. It may be up already: check TikTok first.")
     ids = st.get("publicaly_available_post_id") or st.get("publicly_available_post_id") or []
     user = info.get("creator_username") or ""
     url = f"https://www.tiktok.com/@{user}/video/{ids[0]}" if ids and user else ""

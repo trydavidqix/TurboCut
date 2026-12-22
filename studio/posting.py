@@ -1,19 +1,22 @@
-"""Post queue: decides when each finished clip goes to which account, posts it, and tracks views."""
+"""Post queue: decides when each finished clip goes to which account, posts it, and tracks views.
+
+A post must never go out twice. So "posting" is on the disk before anything is sent, a post whose end is not known is
+marked `doubt` and waits for a person, and a posts file that can't be read stops the queue instead of starting an empty one."""
+import contextlib
 import secrets
 import threading
 import time
 from pathlib import Path
 
-import json
-
-from . import accounts, alerts, config, creators, ctx, jobs, live, window_accounts
+from . import accounts, alerts, config, creators, ctx, disk, jobs, live, window_accounts
 
 _lock = threading.RLock()
 _FILE = config.DATA_DIR / "posts.json"
+_broken = ""               # why the posts file can't be used: nothing is queued or posted until it is put right
 try:
-    _posts: list = json.loads(_FILE.read_text(encoding="utf-8")) if _FILE.exists() else []
-except ValueError:
-    _posts = []
+    _posts: list = disk.read(_FILE, [])
+except ValueError as _e:
+    _posts, _broken = [], str(_e)
 
 
 def _mine() -> list:
@@ -24,9 +27,26 @@ OPEN = ("scheduled", "posting")
 
 def _save():
     with _lock:
-        tmp = _FILE.with_suffix(".tmp")
-        tmp.write_text(json.dumps(_posts, indent=1), encoding="utf-8")
-        tmp.replace(_FILE)
+        if _broken:
+            raise ValueError("Posting is stopped: " + _broken)
+        disk.write(_FILE, _posts, indent=1)
+
+
+def _log(p, text):
+    """A line in the streamer's history. It is only a note: failing to write it never changes what happened to the post."""
+    with contextlib.suppress(Exception):
+        creators.log(p["creator"], text)
+
+
+def busy() -> bool:
+    """Is a file going up, or a link being handed in, right now? Closing then leaves its end unknown."""
+    return any(p["status"] == "posting" and not p.get("processing") or (p.get("link") or {}).get("state") == "sending" for p in list(_posts))
+
+
+def spread(late: list):
+    """Approved posts whose time passed (the computer was off, or posting was paused): they don't all go out at once."""
+    for i, p in enumerate(sorted(late, key=lambda p: p["due_at"])):
+        p["due_at"] = time.time() + 60 + i * 20 * 60
 
 
 def forget(uid: str):
@@ -89,6 +109,8 @@ def enqueue(job, clip, account_ids, now=False, at=None, day=None, gap_min=None, 
     cap = c["daily_cap"] if cap is None else cap
     at = None if now or at is None else _when(at)
     made = []
+    if _broken:
+        raise ValueError("Posting is stopped: " + _broken)
     with _lock:
         if day is not None and at is not None:  # added from a day on the calendar: that day's limit counts
             d0 = float(day)   # the limit is per platform: three a day means three on YouTube, three on Instagram, three on TikTok
@@ -177,6 +199,7 @@ def _post(p):
     job = jobs.get(p["job"])
     clip = next((c for c in job["clips"] if c["id"] == p["clip"]), None) if job else None
     acc = accounts.get(p["account"])
+    title = p.get("title") or "Clip"
     try:
         if clip and clip.get("status") in ("queued", "rendering"):
             # the clip is being made again with new changes: post the new version once it's ready
@@ -218,7 +241,13 @@ def _post(p):
                      youtube_state="uploaded", youtube_visibility="unknown")
         else:
             p.update(status="posted", posted_at=time.time(), remote_id=rid, url=url, error=None)
-            creators.log(p["creator"], f"Posted to {acc['name']}: {title}")
+    except window_accounts.WindowBusy as e:      # the person is signing in: nothing was tried, so no try is spent
+        if not p.get("told_busy"):
+            alerts.notify(f"post waiting on {p['account_name']} ({p['title']}): {e}", kind="post")
+        p.update(status="scheduled", due_at=time.time() + 60, error=str(e), told_busy=True)
+        _save()
+        _mirror(p)
+        return
     except Exception as e:  # noqa: BLE001
         if "quotaExceeded" in str(e) or "dailyLimitExceeded" in str(e):
             # the app's own daily allowance from Google (every channel together) is used up: every YouTube post waits
@@ -241,16 +270,20 @@ def _post(p):
             return
         p["tries"] += 1
         p["error"] = str(e)[-300:]
-        if isinstance(e, window_accounts.Uploaded):
+        if isinstance(e, accounts.Uncertain):
             p["tries"] = 3             # it may be up there already: only a person decides to send it again
+            p["doubt"] = not isinstance(e, window_accounts.Refused)
         if p["tries"] < 3 and clip and acc:
             p.update(status="scheduled", due_at=time.time() + 600)  # try again in 10 minutes
         else:
             p["status"] = "failed"
-            creators.log(p["creator"], f"Post failed on {p['account_name']}: {p['error']}")
-            alerts.notify(f"post failed on {p['account_name']} ({p['title']}): {p['error'][:200]}", kind="post")
     _save()
     _mirror(p)
+    if p["status"] == "posted":
+        _log(p, f"Posted to {acc['name']}: {title}")
+    elif p["status"] == "failed":
+        _log(p, f"Post failed on {p['account_name']}: {p['error']}")
+        alerts.notify(f"post failed on {p['account_name']} ({p['title']}): {p['error'][:200]}", kind="post")
 
 
 def _go(p):
@@ -264,6 +297,7 @@ def _go(p):
 def _run():
     # Posts go out on time: the queue is looked at every 3 seconds, and each due post uploads on its own thread,
     # so nine posts planned for 6 pm all start at 6 pm instead of waiting behind each other's uploads.
+    held = set()               # whose posting is paused
     while True:
         time.sleep(3)
         due = [p for p in list(_posts) if p["status"] == "scheduled" and p["due_at"] <= time.time() and p.get("user")]
@@ -271,11 +305,20 @@ def _run():
             try:
                 with ctx.as_user(p["user"]):
                     if accounts.settings()["paused"] and not p.get("now"):
+                        held.add(p["user"])
                         continue        # paused stops the queue; a clip you pressed "Post now" on still goes
                     with _lock:
-                        if p["status"] != "scheduled":
+                        if p["user"] in held and not accounts.settings()["paused"]:       # resumed: an approved plan keeps its distance
+                            held.discard(p["user"])
+                            spread([x for x in _mine() if x["status"] == "scheduled" and x.get("link") and x["due_at"] < time.time() - 300])
+                        if p["status"] != "scheduled" or p["due_at"] > time.time():
                             continue
                         p["status"] = "posting"
+                        try:
+                            _save()     # on the disk before anything is sent: closed half way, it is never sent again by itself
+                        except Exception:
+                            p["status"] = "scheduled"
+                            raise
                 threading.Thread(target=_go, args=(p,), daemon=True).start()
             except Exception:  # noqa: BLE001
                 pass
@@ -423,6 +466,11 @@ def retry(pid):
         p = next((p for p in _mine() if p["id"] == pid), None)
         if not p or p["status"] not in ("failed", "cancelled"):
             raise ValueError("Only failed or cancelled posts can be retried.")
+        for o in _mine():              # the clip may have gone out through another post meanwhile
+            if o is not p and (o["job"], o["clip"]) == (p["job"], p["clip"]) and (o["status"] in OPEN + ("posted",) or o.get("doubt")) \
+                    and (o["account"] == p["account"] or o.get("link") or p.get("link")):
+                raise ValueError(f"This clip is already posted, waiting or unconfirmed on {o['account_name']}.")
+        p.pop("doubt", None)
         p.update(status="scheduled", due_at=time.time(), tries=0, error=None)
         _save()
     _mirror(p)
@@ -549,10 +597,14 @@ def digest_text() -> str:
 
 
 def start():
+    if _broken:
+        print("[TurboCut] posting is stopped: " + _broken, flush=True)
+        alerts.notify("posting is stopped: " + _broken, kind="post")
+        return
     with _lock:
         for p in _posts:
             if p["status"] == "posting" and not p.get("processing"):  # interrupted mid-upload last time
-                p.update(status="failed", error="The studio closed during this upload. Check the account, then retry.")
+                p.update(status="failed", doubt=True, error="The studio closed during this upload. Check the account, then retry.")
         _save()
     jobs.on_clip_ready.append(on_clip_ready)
     threading.Thread(target=_run, daemon=True).start()

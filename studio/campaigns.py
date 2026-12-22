@@ -154,18 +154,6 @@ def detail(cid: str) -> dict:
     return d
 
 
-def read_brief(text: str) -> dict:
-    """The hashtags and @names a brief asks for, in the order it gives them. Names inside links are not asks."""
-    text = str(text or "")
-    tags = creators.brief_tags(text)
-    names = []
-    for h in re.findall(r"(?<![\w/.@])@([A-Za-z0-9_][A-Za-z0-9_.]{1,29})", text):
-        h = h.rstrip(".")
-        if len(h) > 1 and h.lower() not in [x.lower() for x in names]:
-            names.append(h)
-    return {"tags": tags[:12], "names": names[:5]}
-
-
 def for_creator(cid: str) -> dict:
     """This listed campaign as it is put on a creator (creators.add_campaign): name, link, pay, brief and cover."""
     if not _UUID.fullmatch(cid or ""):
